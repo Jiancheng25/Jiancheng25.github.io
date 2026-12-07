@@ -475,6 +475,17 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
       </article>
     </section>
 
+    <section id="memberships" class="card" aria-labelledby="memberships-title">
+      <h2 id="memberships-title"><i class="fa-solid fa-users" aria-hidden="true"></i> 学术组织与会员</h2>
+      <article class="experience-entry">
+        <div class="experience-icon" aria-hidden="true"><i class="fa-solid fa-id-card"></i></div>
+        <div class="experience-content">
+          <h3><a href="https://www.acm.org/" target="_blank" rel="noopener noreferrer">ACM 专业会员</a></h3>
+          <div class="experience-meta"><time datetime="2026-12">2026 年 12 月起</time></div>
+        </div>
+      </article>
+    </section>
+
     <section class="card contribution-section">
       <h2><i class="fa-solid fa-calendar-days"></i> 贡献活跃度</h2>
       <div class="contribution-chart" id="contrib">
@@ -1157,6 +1168,11 @@ initGitHubStats();
 
 (function () {
   const translations = {"王建成":"Jiancheng Wang","王":"J","安徽大学 · 计算机技术硕士（2024–）":"Master’s Student in Computer Technology · Anhui University (2024–present)","面向开放环境的":"Robust learning and security for ","视觉与多模态智能系统":"visual and multimodal intelligent systems","鲁棒学习与安全，关注分布偏移下的跨域泛化、多模态融合，以及视觉语言模型与世界模型智能体的后门与对抗安全。":" in open environments, focusing on cross-domain generalization under distribution shift, multimodal fusion, and backdoor and adversarial security of vision–language models and world-model agents.","教育邮箱":"University Email","跨域泛化":"Cross-Domain Generalization","多模态融合":"Multimodal Fusion","视觉语言模型":"Vision–Language Models","世界模型智能体":"World-Model Agents","后门攻击":"Backdoor Attacks","对抗安全":"Adversarial Security","语义分割":"Semantic Segmentation","遥感图像融合":"Remote Sensing Image Fusion","欢迎您":"Welcome","IP 估算位置：":"IP-estimated location: ","未知":"Unknown","访客 IP：":"Visitor IP: ","南方科技大学 · 研究助理（RA）":"Southern University of Science and Technology · Research Assistant","中山大学 · 访问学习":"Sun Yat-sen University · Visiting Student","安徽大学 · 计算机技术（硕士）":"Anhui University · Master’s in Computer Technology","西南科技大学 · 软件工程（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Software Engineering","西南科技大学 · 医学影像技术（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Medical Imaging Technology","2026.09 – 至今":"2026.09 – present","2024.09 – 至今":"2024.09 – present","导师：":"Advisor: ","王真伊 副教授":"Assoc. Prof. Zhenyi Wang","王维 副教授":"Assoc. Prof. Wei Wang","严远亭 教授":"Prof. Yuanting Yan","张杨松 教授":"Prof. Yangsong Zhang","何刚":"Gang He","GitHub 数据":"GitHub Statistics","访问量":"Page views","加载中…":"Loading…","次":"views","个":"repos","人":"users","公开仓库":"Public Repositories","关注者":"Followers","关注中":"Following","获得 Star":"Stars Received","常用语言":"Top Languages","刷新":"Refresh","刷新中":"Refreshing","（正在检查更新…）":"(Checking for updates…)","（正在连接 GitHub…）":"(Connecting to GitHub…)","（GitHub API 限额，请稍后重试）":"(GitHub API rate limit; please try again later)","（网络异常，请稍后重试）":"(Network unavailable; please try again later)","研究方向 & 技能":"Research Interests & Skills","多模态学习":"Multimodal Learning","对抗/后门安全":"Adversarial / Backdoor Security","计算机视觉":"Computer Vision","分布偏移泛化":"Generalization under Distribution Shift","自动驾驶感知":"Autonomous Driving Perception","科研经历 / 论文":"Research & Publications","贡献活跃度":"Contribution Activity","一":"Mon","三":"Wed","五":"Fri","过去一年共":"Past year: ","次贡献":" contributions","少":"Less","多":"More","GitHub 项目":"GitHub Projects","记录我的科研绘图":"Research figures and illustrations","© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with":"© 2026 Jiancheng Wang · Anhui University · Built with","二作":"Second Author","一作":"First Author","共同作者":"Co-author","已发表":"Published","在投":"Under Review","Rebuttal 中":"In Rebuttal","论文详情（新标签页）":"Paper details (opens in a new tab)","会议官网（新标签页）":"Conference website (opens in a new tab)","上线后统计":"Available on the live site","暂不可用":"Temporarily unavailable","切换深色背景":"Toggle dark background","OpenReview 个人主页":"OpenReview Profile","项目":"Projects","联系方式":"Contact Details","联系地址":"Contact Address","南方科技大学台州楼501-5(F)":"Room 501-5(F), Taizhou Building, Southern University of Science and Technology","安徽大学":"Anhui University","累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。":"Total page views, including repeat visits and refreshes. Powered by open-source Busuanzi; counting restarted after switching services.","项目经历":"Project Experience","中国南方电网 · 超高压输电公司":"China Southern Power Grid · EHV Power Transmission Company","企业出差":"Business Visit","赴中国南方电网超高压输电公司出差。":"Business visit to China Southern Power Grid’s EHV Power Transmission Company.","王建成 · 个人主页":"Jiancheng Wang · Personal Homepage","王建成 (Jiancheng Wang) · 安徽大学计算机技术硕士 · 面向开放环境的视觉与多模态智能系统鲁棒学习与安全":"Jiancheng Wang · Master’s Student in Computer Technology, Anhui University · Robust learning and security for visual and multimodal intelligent systems in open environments"};
+  Object.assign(translations, {
+    "学术组织与会员": "Professional Memberships",
+    "ACM 专业会员": "ACM Professional Member",
+    "2026 年 12 月起": "December 2026–present"
+  });
   const textState = new WeakMap();
   const attributeState = new WeakMap();
   let language = 'zh';
