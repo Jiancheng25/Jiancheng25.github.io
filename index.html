@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -1242,9 +1242,10 @@ const PUBLICATIONS = [
   { t:"Multimodal Backdoor Attack on VLMs for Autonomous Driving via Graffiti and Cross-Lingual Triggers", v:"Pattern Analysis and Applications", url:"https://link.springer.com/article/10.1007/s10044-026-01724-w", linkLabel:"论文详情（新标签页）", y:"2026", r:"一作", s:"published" },
   { t:"AirTrojan: Stealthy Backdoor Attacks on Wireless Modulation Classification Using Over-the-Air Trigger Injection", v:"EAI Mobimedia", url:"https://mobimedia.eai-conferences.org/2026/", linkLabel:"会议官网（新标签页）", y:"2026", r:"一作", s:"published" },
   { t:"Domain Adaptive Object Detection via Dual-Stream Bilevel-Cycle Optimization", v:"ECCV", url:"https://link.springer.com/chapter/10.1007/978-3-032-37556-8_8", linkLabel:"论文详情（新标签页）", y:"2026", r:"共同作者", s:"published" },
-  { t:"LiteOT-Fuse: Lightweight RGB–Thermal Semantic Segmentation via Spatially Constrained Local Optimal Transport", v:"ICESS 2026", url:"https://ieee-hyper-intelligence.org/2026/icess/index.html", linkLabel:"会议官网（新标签页）", y:"2026", r:"一作", s:"published" }
+  { t:"LiteOT-Fuse: Lightweight RGB–Thermal Semantic Segmentation via Spatially Constrained Local Optimal Transport", v:"ICESS 2026", url:"https://ieee-hyper-intelligence.org/2026/icess/index.html", linkLabel:"会议官网（新标签页）", y:"2026", r:"一作", s:"published" },
+  { t:"TempQ-Jail: Query-Constrained Candidate Ranking for Text-to-Video Jailbreak Attacks", v:"arXiv", url:"https://arxiv.org/abs/2609.31032", linkLabel:"论文详情（新标签页）", y:"2026", r:"二作", s:"preprint" }
 ];
-const STATUS_TEXT = { published:"已发表", todo:"在投", rebuttal:"Rebuttal 中" };
+const STATUS_TEXT = { preprint:"预印本", published:"已发表", todo:"在投", rebuttal:"Rebuttal 中" };
 
 function renderPubs() {
   const box = document.getElementById("pubs");
@@ -1257,7 +1258,7 @@ function renderPubs() {
         <span class="badge badge-role">${p.r}</span>
         <span class="badge badge-status ${sc}">${STATUS_TEXT[p.s]}</span>
       </div>
-      <span class="pub-year" aria-label="发表年份 ${p.y}">${p.y}</span>
+      <span class="pub-year" aria-label="${p.s === "preprint" ? "预印本年份" : "发表年份"} ${p.y}">${p.y}</span>
     </div>`;
   }).join("");
 }
@@ -1488,6 +1489,7 @@ initGitHubStats();
     "工具与技术栈": "Tools & Engineering Stack",
     "跨域视觉适应与泛化": "Cross-Domain Visual Adaptation",
     "分布偏移下的图标签传播、最优传输与跨域检测。": "Label propagation, optimal-transport sample selection, and cross-domain detection.",
+    "预印本": "Preprint",
     "轻量多模态语义分割": "Lightweight Multimodal Segmentation",
     "局部最优传输与可靠性门控的 RGB–热红外融合。": "RGB–thermal fusion via local optimal transport and reliability gating.",
     "ICESS 投稿": "ICESS Submission",
@@ -1508,6 +1510,7 @@ initGitHubStats();
   function english(text) {
     if (Object.prototype.hasOwnProperty.call(translations, text)) return translations[text];
     let m;
+    if ((m = text.match(/^预印本年份 (\d{4})$/))) return 'Preprint year ' + m[1];
     if ((m = text.match(/^发表年份 (\d{4})$/))) return 'Publication year ' + m[1];
     if ((m = text.match(/^（更新于 (.+)）$/))) return '(Updated ' + m[1] + ')';
     if ((m = text.match(/^（缓存于 (.+)）$/))) return '(Cached ' + m[1] + ')';
