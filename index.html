@@ -405,6 +405,35 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
   .experience-entry { padding: 12px 16px; gap: 12px; }
   html[lang="en"] .stats-label { min-width: auto; }
 }
+
+.sidebar-rail { min-width: 0; }
+.toc-dock { position: sticky; top: 16px; }
+.toc-slot { margin-bottom: 18px; }
+.section-nav {
+  padding: 12px 16px;
+  border: 1px solid var(--border); border-radius: 16px;
+  background: var(--glass-strong); backdrop-filter: blur(20px);
+  max-height: calc(100vh - 32px); overflow-y: auto;
+}
+.section-nav summary { padding: 6px 2px; color: #fff; font-weight: 700; cursor: pointer; }
+.section-nav ul { list-style: none; margin-top: 6px; }
+.section-nav a {
+  display: block; padding: 7px 10px; border-inline-start: 3px solid transparent;
+  color: #eef6ff; font-size: 14px; text-decoration: none; border-radius: 4px;
+}
+.section-nav a:hover { background: var(--glass-strong); }
+.section-nav a[aria-current] {
+  background: rgba(116,185,255,.18); border-color: #a5d8ff; color: #fff; font-weight: 700;
+}
+.section-nav :focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.content-area > section { scroll-margin-top: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (max-width: 768px) {
+  .section-nav { position: static; max-height: none; }
+  .section-nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -412,6 +441,7 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
   <div class="language-switch"><button type="button" data-language="zh" aria-pressed="true" lang="zh-CN">中文</button><button type="button" data-language="en" aria-pressed="false" lang="en">English</button></div>
 </nav>
 <div class="main-container">
+  <div class="sidebar-rail">
   <aside class="sidebar">
     <div class="profile-section">
       <div class="profile-avatar">
@@ -435,6 +465,22 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
       <a href="https://openreview.net/profile?id=~Jiancheng_Wang2" target="_blank" rel="noopener noreferrer" title="OpenReview 个人主页" aria-label="OpenReview 个人主页"><i class="fa-solid fa-book-open"></i></a>
       <a href="https://orcid.org/0009-0005-8478-8177" target="_blank" rel="noopener noreferrer" title="ORCID: 0009-0005-8478-8177" aria-label="ORCID: 0009-0005-8478-8177"><i class="fa-brands fa-orcid"></i></a>
       <a href="https://github.com/Jiancheng25?tab=repositories" target="_blank" title="项目"><i class="fa-solid fa-code"></i></a>
+    </div>
+    <div class="toc-slot">
+    <nav class="section-nav" aria-labelledby="toc-title">
+      <details>
+        <summary id="toc-title">本页目录</summary>
+        <ul>
+          <li><a href="#memberships">学术组织与会员</a></li>
+          <li><a href="#github-stats">GitHub 数据</a></li>
+          <li><a href="#research-skills">研究方向 &amp; 技能</a></li>
+          <li><a href="#publications">科研经历 / 论文</a></li>
+          <li><a href="#project-experience">项目经历</a></li>
+          <li><a href="#contributions">贡献活跃度</a></li>
+          <li><a href="#github-projects">GitHub 项目</a></li>
+        </ul>
+      </details>
+    </nav>
     </div>
     <div class="contact-details" role="group" aria-label="联系方式">
       <a class="contact-card" href="mailto:e24301271@stu.ahu.edu.cn"><div class="email-copy"><span class="contact-label">教育邮箱</span>e24301271@stu.ahu.edu.cn</div><img class="email-logo" src="/assets/ahu-logo.png" alt="安徽大学" width="36" height="36"></a>
@@ -490,6 +536,8 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
       </div>
     </div>
   </aside>
+    <div class="toc-dock"></div>
+  </div>
 
   <main class="content-area">
     <section id="memberships" class="card" aria-labelledby="memberships-title">
@@ -505,7 +553,7 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
       </article>
     </section>
 
-    <section class="card github-stats">
+    <section id="github-stats" class="card github-stats">
       <div class="github-stats-heading">
         <h2><i class="fa-solid fa-chart-line"></i> GitHub 数据</h2>
         <div class="visit-counter" title="累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。" role="status" aria-live="polite">
@@ -788,12 +836,12 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
       </div>
     </section>
 
-    <section class="card">
+    <section id="publications" class="card">
       <h2><i class="fa-solid fa-flask"></i> 科研经历 / 论文</h2>
       <div class="pub-list" id="pubs"></div>
     </section>
 
-    <section class="card project-experience" aria-labelledby="project-experience-title">
+    <section id="project-experience" class="card project-experience" aria-labelledby="project-experience-title">
       <h2 id="project-experience-title"><i class="fa-solid fa-briefcase" aria-hidden="true"></i> 项目经历</h2>
       <article class="experience-entry">
         <div class="experience-icon experience-logo" aria-hidden="true"><img src="/assets/csg-logo.png" alt="" width="36" height="28"></div>
@@ -805,7 +853,7 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
       </article>
     </section>
 
-    <section class="card contribution-section">
+    <section id="contributions" class="card contribution-section">
       <h2><i class="fa-solid fa-calendar-days"></i> 贡献活跃度</h2>
       <div class="contribution-chart" id="contrib">
         <div class="contrib-grid-wrap">
@@ -1194,7 +1242,7 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
       </div>
     </section>
 
-    <section class="card">
+    <section id="github-projects" class="card">
       <h2><i class="fa-solid fa-folder-open"></i> GitHub 项目</h2>
       <div class="proj-grid" id="projects">
         <a class="proj-card" href="https://github.com/Jiancheng25/PPT" target="_blank">
@@ -1241,6 +1289,73 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
 <div class="contrib-tip" id="tip"></div>
 
 <script>
+(function initSectionNavigation() {
+  const nav = document.querySelector('.section-nav');
+  const details = nav.querySelector('details');
+  const desktop = matchMedia('(min-width: 769px)');
+  function setLayout() { details.open = desktop.matches; }
+  setLayout();
+  desktop.addEventListener('change', setLayout);
+
+  const links = Array.from(nav.querySelectorAll('a'));
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  const slot = nav.parentElement;
+  const dock = document.querySelector('.toc-dock');
+  const sidebar = document.querySelector('.sidebar');
+  function placeNav() {
+    const docked = desktop.matches && sidebar.getBoundingClientRect().bottom <= 0;
+    if (docked === (nav.parentElement === dock)) return;
+    if (docked) {
+      slot.style.minHeight = nav.offsetHeight + 'px';
+      dock.append(nav);
+    } else {
+      slot.append(nav);
+      slot.style.minHeight = '';
+    }
+  }
+  let requestedHash = location.hash;
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (link) { requestedHash = link.hash; schedule(); }
+  });
+  addEventListener('hashchange', () => { requestedHash = location.hash; schedule(); });
+  function resumeTracking() { requestedHash = ''; schedule(); }
+  addEventListener('wheel', resumeTracking, { passive: true });
+  addEventListener('touchmove', resumeTracking, { passive: true });
+  addEventListener('keydown', event => {
+    if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) resumeTracking();
+  });
+  let current;
+  let scheduled = false;
+  function update() {
+    scheduled = false;
+    placeNav();
+    const bottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
+    let index = bottom ? sections.length - 1 : 0;
+    if (bottom && requestedHash) {
+      const requested = links.findIndex(link => link.hash === requestedHash);
+      if (requested >= 0 && sections[requested].getBoundingClientRect().top >= 15) index = requested;
+    }
+    if (!bottom) {
+      for (let i = 1; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top > 18) break;
+        index = i;
+      }
+    }
+    if (current === links[index]) return;
+    if (current) current.removeAttribute('aria-current');
+    current = links[index];
+    current.setAttribute('aria-current', 'location');
+  }
+  function schedule() {
+    if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
+  }
+  addEventListener('scroll', schedule, { passive: true });
+  addEventListener('resize', schedule);
+  new ResizeObserver(schedule).observe(document.querySelector('.main-container'));
+  update();
+})();
+
 const USER = "Jiancheng25";
 
 const PUBLICATIONS = [
@@ -1495,7 +1610,7 @@ initGitHubStats();
 <script>
 
 (function () {
-  const translations = {"王建成":"Jiancheng Wang","王":"J","安徽大学 · 计算机技术硕士（2024–）":"Master’s Student in Computer Technology · Anhui University (2024–present)","面向开放环境的":"Robust learning and security for ","视觉与多模态智能系统":"visual and multimodal intelligent systems","鲁棒学习与安全，关注分布偏移下的跨域泛化、多模态融合，以及视觉语言模型与世界模型智能体的后门与对抗安全。":" in open environments, focusing on cross-domain generalization under distribution shift, multimodal fusion, and backdoor and adversarial security of vision–language models and world-model agents.","教育邮箱":"University Email","跨域泛化":"Cross-Domain Generalization","多模态融合":"Multimodal Fusion","视觉语言模型":"Vision–Language Models","世界模型智能体":"World-Model Agents","后门攻击":"Backdoor Attacks","对抗安全":"Adversarial Security","语义分割":"Semantic Segmentation","遥感图像融合":"Remote Sensing Image Fusion","欢迎您":"Welcome","IP 估算位置：":"IP-estimated location: ","未知":"Unknown","访客 IP：":"Visitor IP: ","南方科技大学 · 研究助理（RA）":"Southern University of Science and Technology · Research Assistant","中山大学 · 访问学习":"Sun Yat-sen University · Visiting Student","安徽大学 · 计算机技术（硕士）":"Anhui University · Master’s in Computer Technology","西南科技大学 · 软件工程（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Software Engineering","西南科技大学 · 医学影像技术（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Medical Imaging Technology","2026.09 – 至今":"2026.09 – present","2024.09 – 至今":"2024.09 – present","导师：":"Advisor: ","王真伊 副教授":"Assoc. Prof. Zhenyi Wang","王维 副教授":"Assoc. Prof. Wei Wang","严远亭 教授":"Prof. Yuanting Yan","张杨松 教授":"Prof. Yangsong Zhang","何刚":"Gang He","GitHub 数据":"GitHub Statistics","访问量":"Page views","加载中…":"Loading…","次":"views","个":"repos","人":"users","公开仓库":"Public Repositories","关注者":"Followers","关注中":"Following","获得 Star":"Stars Received","常用语言":"Top Languages","刷新":"Refresh","刷新中":"Refreshing","（正在检查更新…）":"(Checking for updates…)","（正在连接 GitHub…）":"(Connecting to GitHub…)","（GitHub API 限额，请稍后重试）":"(GitHub API rate limit; please try again later)","（网络异常，请稍后重试）":"(Network unavailable; please try again later)","研究方向 & 技能":"Research Interests & Skills","多模态学习":"Multimodal Learning","对抗/后门安全":"Adversarial / Backdoor Security","计算机视觉":"Computer Vision","分布偏移泛化":"Generalization under Distribution Shift","自动驾驶感知":"Autonomous Driving Perception","科研经历 / 论文":"Research & Publications","贡献活跃度":"Contribution Activity","一":"Mon","三":"Wed","五":"Fri","过去一年共":"Past year: ","次贡献":" contributions","少":"Less","多":"More","GitHub 项目":"GitHub Projects","记录我的科研绘图":"Research figures and illustrations","© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with":"© 2026 Jiancheng Wang · Anhui University · Built with","二作":"Second Author","一作":"First Author","共同作者":"Co-author","已发表":"Published","在投":"Under Review","Rebuttal 中":"In Rebuttal","论文详情（新标签页）":"Paper details (opens in a new tab)","会议官网（新标签页）":"Conference website (opens in a new tab)","上线后统计":"Available on the live site","暂不可用":"Temporarily unavailable","切换深色背景":"Toggle dark background","OpenReview 个人主页":"OpenReview Profile","项目":"Projects","联系方式":"Contact Details","联系地址":"Contact Address","南方科技大学台州楼501-5(F)":"Room 501-5(F), Taizhou Building, Southern University of Science and Technology","安徽大学":"Anhui University","累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。":"Total page views, including repeat visits and refreshes. Powered by open-source Busuanzi; counting restarted after switching services.","项目经历":"Project Experience","中国南方电网 · 超高压输电公司":"China Southern Power Grid · EHV Power Transmission Company","企业出差":"Business Visit","赴中国南方电网超高压输电公司出差。":"Business visit to China Southern Power Grid’s EHV Power Transmission Company.","王建成 · 个人主页":"Jiancheng Wang · Personal Homepage","王建成 (Jiancheng Wang) · 安徽大学计算机技术硕士 · 面向开放环境的视觉与多模态智能系统鲁棒学习与安全":"Jiancheng Wang · Master’s Student in Computer Technology, Anhui University · Robust learning and security for visual and multimodal intelligent systems in open environments"};
+  const translations = {"本页目录":"On this page","王建成":"Jiancheng Wang","王":"J","安徽大学 · 计算机技术硕士（2024–）":"Master’s Student in Computer Technology · Anhui University (2024–present)","面向开放环境的":"Robust learning and security for ","视觉与多模态智能系统":"visual and multimodal intelligent systems","鲁棒学习与安全，关注分布偏移下的跨域泛化、多模态融合，以及视觉语言模型与世界模型智能体的后门与对抗安全。":" in open environments, focusing on cross-domain generalization under distribution shift, multimodal fusion, and backdoor and adversarial security of vision–language models and world-model agents.","教育邮箱":"University Email","跨域泛化":"Cross-Domain Generalization","多模态融合":"Multimodal Fusion","视觉语言模型":"Vision–Language Models","世界模型智能体":"World-Model Agents","后门攻击":"Backdoor Attacks","对抗安全":"Adversarial Security","语义分割":"Semantic Segmentation","遥感图像融合":"Remote Sensing Image Fusion","欢迎您":"Welcome","IP 估算位置：":"IP-estimated location: ","未知":"Unknown","访客 IP：":"Visitor IP: ","南方科技大学 · 研究助理（RA）":"Southern University of Science and Technology · Research Assistant","中山大学 · 访问学习":"Sun Yat-sen University · Visiting Student","安徽大学 · 计算机技术（硕士）":"Anhui University · Master’s in Computer Technology","西南科技大学 · 软件工程（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Software Engineering","西南科技大学 · 医学影像技术（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Medical Imaging Technology","2026.09 – 至今":"2026.09 – present","2024.09 – 至今":"2024.09 – present","导师：":"Advisor: ","王真伊 副教授":"Assoc. Prof. Zhenyi Wang","王维 副教授":"Assoc. Prof. Wei Wang","严远亭 教授":"Prof. Yuanting Yan","张杨松 教授":"Prof. Yangsong Zhang","何刚":"Gang He","GitHub 数据":"GitHub Statistics","访问量":"Page views","加载中…":"Loading…","次":"views","个":"repos","人":"users","公开仓库":"Public Repositories","关注者":"Followers","关注中":"Following","获得 Star":"Stars Received","常用语言":"Top Languages","刷新":"Refresh","刷新中":"Refreshing","（正在检查更新…）":"(Checking for updates…)","（正在连接 GitHub…）":"(Connecting to GitHub…)","（GitHub API 限额，请稍后重试）":"(GitHub API rate limit; please try again later)","（网络异常，请稍后重试）":"(Network unavailable; please try again later)","研究方向 & 技能":"Research Interests & Skills","多模态学习":"Multimodal Learning","对抗/后门安全":"Adversarial / Backdoor Security","计算机视觉":"Computer Vision","分布偏移泛化":"Generalization under Distribution Shift","自动驾驶感知":"Autonomous Driving Perception","科研经历 / 论文":"Research & Publications","贡献活跃度":"Contribution Activity","一":"Mon","三":"Wed","五":"Fri","过去一年共":"Past year: ","次贡献":" contributions","少":"Less","多":"More","GitHub 项目":"GitHub Projects","记录我的科研绘图":"Research figures and illustrations","© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with":"© 2026 Jiancheng Wang · Anhui University · Built with","二作":"Second Author","一作":"First Author","共同作者":"Co-author","已发表":"Published","在投":"Under Review","Rebuttal 中":"In Rebuttal","论文详情（新标签页）":"Paper details (opens in a new tab)","会议官网（新标签页）":"Conference website (opens in a new tab)","上线后统计":"Available on the live site","暂不可用":"Temporarily unavailable","切换深色背景":"Toggle dark background","OpenReview 个人主页":"OpenReview Profile","项目":"Projects","联系方式":"Contact Details","联系地址":"Contact Address","南方科技大学台州楼501-5(F)":"Room 501-5(F), Taizhou Building, Southern University of Science and Technology","安徽大学":"Anhui University","累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。":"Total page views, including repeat visits and refreshes. Powered by open-source Busuanzi; counting restarted after switching services.","项目经历":"Project Experience","中国南方电网 · 超高压输电公司":"China Southern Power Grid · EHV Power Transmission Company","企业出差":"Business Visit","赴中国南方电网超高压输电公司出差。":"Business visit to China Southern Power Grid’s EHV Power Transmission Company.","王建成 · 个人主页":"Jiancheng Wang · Personal Homepage","王建成 (Jiancheng Wang) · 安徽大学计算机技术硕士 · 面向开放环境的视觉与多模态智能系统鲁棒学习与安全":"Jiancheng Wang · Master’s Student in Computer Technology, Anhui University · Robust learning and security for visual and multimodal intelligent systems in open environments"};
   Object.assign(translations, {
     "学术组织与会员": "Professional Memberships",
     "ACM 专业会员": "ACM Professional Member",
