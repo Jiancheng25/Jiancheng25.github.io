@@ -214,23 +214,6 @@ body.dark-bg {
 .refresh-btn:disabled { cursor: wait; opacity: 0.72; transform: none; }
 .refresh-btn.is-loading i { animation: refresh-spin .8s linear infinite; }
 @keyframes refresh-spin { to { transform: rotate(360deg); } }
-.contribution-chart { overflow-x: auto; min-height: 140px; }
-.contrib-grid-wrap { display: flex; gap: 4px; }
-.contrib-weekdays { display: flex; flex-direction: column; gap: 3px; margin-right: 5px; padding-top: 2px; }
-.contrib-weekdays span { font-size: 10px; color: rgba(255,255,255,0.5); height: 14px; line-height: 14px; width: 16px; text-align: right; }
-.contrib-grid { display: grid; grid-template-rows: repeat(7,14px); grid-auto-flow: column; gap: 3px; }
-.contrib-cell { width: 14px; height: 14px; border-radius: 3px; cursor: pointer; transition: all .2s ease;
-  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); }
-.contrib-cell.l1 { background: rgba(116,185,255,0.3); border-color: rgba(116,185,255,0.4); }
-.contrib-cell.l2 { background: rgba(116,185,255,0.5); border-color: rgba(116,185,255,0.6); }
-.contrib-cell.l3 { background: rgba(116,185,255,0.7); border-color: rgba(116,185,255,0.8); }
-.contrib-cell.l4 { background: var(--accent); border-color: #5ca3ff; box-shadow: 0 0 8px rgba(116,185,255,0.3); }
-.contrib-cell:hover { transform: scale(1.3); filter: brightness(1.2); }
-.contrib-legend { display: flex; align-items: center; gap: 4px; margin-top: 14px; font-size: 11px; color: rgba(255,255,255,0.6); }
-.contrib-legend .lc { width: 13px; height: 13px; border-radius: 3px; }
-.contrib-tip { position: fixed; background: rgba(0,0,0,0.85); color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 11px; pointer-events: none; z-index: 1000; transform: translateX(-50%) translateY(-100%); opacity: 0; transition: opacity .2s; border: 1px solid rgba(255,255,255,0.1); white-space: nowrap; }
-.contrib-tip.show { opacity: 1; }
-.contrib-summary { margin-top: 12px; font-size: 13px; opacity: .85; }
 .pub-list { display: flex; flex-direction: column; gap: 14px; }
 .pub-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; transition: all .3s ease; }
 .pub-item:hover { background: rgba(255,255,255,0.15); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
@@ -344,8 +327,17 @@ a.badge-venue:focus-visible { outline: 2px solid currentColor; outline-offset: 2
 .proj-card .lang { font-size: 11px; }
 .proj-card .lang i { color: var(--accent); margin-right: 4px; }
 .background-toggle { position: fixed; bottom: calc(80px + env(safe-area-inset-bottom)); right: max(20px, env(safe-area-inset-right)); width: 50px; height: 50px; background: rgba(255,255,255,0.1); backdrop-filter: blur(10px); border: 1px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; transition: all .3s ease; z-index: 1000; font-size: 18px; }
+.bg-flow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
 .background-toggle:hover { background: rgba(255,255,255,0.2); transform: scale(1.1); }
-footer { text-align: center; padding: 1rem 0 1.5rem; position: relative; }
+.background-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+footer { text-align: center; padding: 1rem 0 1.5rem; position: relative; z-index: 1; }
 footer::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 60px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); }
 footer p { font-size: 0.78rem; color: rgba(255,255,255,0.5); letter-spacing: 0.5px; }
 footer a { color: var(--accent); text-decoration: none; }
@@ -497,6 +489,10 @@ body { padding-top: var(--nav-height); }
   html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .decoration,
+  .refresh-btn.is-loading i {
+    animation: none;
+  }
   .section-nav a,
   .section-nav a::after,
   .section-nav summary {
@@ -566,6 +562,7 @@ body { padding-top: var(--nav-height); }
 </style>
 </head>
 <body>
+<canvas id="bg-flow-canvas" class="bg-flow-canvas" aria-hidden="true"></canvas>
 <nav class="language-toolbar" aria-label="Language / 语言">
   <div class="language-switch"><button type="button" data-language="zh" aria-pressed="true" lang="zh-CN">中文</button><button type="button" data-language="en" aria-pressed="false" lang="en">English</button></div>
 </nav>
@@ -583,7 +580,6 @@ body { padding-top: var(--nav-height); }
         <li><a href="#research-skills">研究方向 &amp; 技能</a></li>
         <li><a href="#publications">科研经历 / 论文</a></li>
         <li><a href="#project-experience">项目经历</a></li>
-        <li><a href="#contributions">贡献活跃度</a></li>
         <li><a href="#github-projects">GitHub 项目</a></li>
       </ul>
     </details>
@@ -983,395 +979,6 @@ body { padding-top: var(--nav-height); }
       </article>
     </section>
 
-    <section id="contributions" class="card contribution-section">
-      <h2><i class="fa-solid fa-calendar-days"></i> 贡献活跃度</h2>
-      <div class="contribution-chart" id="contrib">
-        <div class="contrib-grid-wrap">
-          <div class="contrib-weekdays"><span></span><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span></div>
-          <div class="contrib-grid">
-          <div class="contrib-cell " data-date="2025-08-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-08-31" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-05" data-count="0"></div>
-          <div class="contrib-cell l1" data-date="2025-09-06" data-count="1"></div>
-          <div class="contrib-cell " data-date="2025-09-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-09-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-10-31" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-18" data-count="0"></div>
-          <div class="contrib-cell l3" data-date="2025-11-19" data-count="6"></div>
-          <div class="contrib-cell l4" data-date="2025-11-20" data-count="9"></div>
-          <div class="contrib-cell " data-date="2025-11-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-11-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2025-12-31" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-23" data-count="0"></div>
-          <div class="contrib-cell l4" data-date="2026-01-24" data-count="7"></div>
-          <div class="contrib-cell " data-date="2026-01-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-01-31" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-02-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-01" data-count="0"></div>
-          <div class="contrib-cell l1" data-date="2026-03-02" data-count="2"></div>
-          <div class="contrib-cell " data-date="2026-03-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-12" data-count="0"></div>
-          <div class="contrib-cell l2" data-date="2026-03-13" data-count="3"></div>
-          <div class="contrib-cell " data-date="2026-03-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-03-31" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-04-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-05-31" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-06-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-04" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-05" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-06" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-07" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-08" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-09" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-10" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-11" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-12" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-13" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-14" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-15" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-16" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-17" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-18" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-19" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-20" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-21" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-22" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-23" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-24" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-25" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-26" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-27" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-28" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-29" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-30" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-07-31" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-08-01" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-08-02" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-08-03" data-count="0"></div>
-          <div class="contrib-cell " data-date="2026-08-04" data-count="0"></div>
-          <div class="contrib-cell l4" data-date="2026-08-05" data-count="8"></div>
-          </div>
-        </div>
-        <div class="contrib-summary">过去一年共 <span class="highlight-number">36</span> 次贡献</div>
-      </div>
-      <div class="contrib-legend">
-        <span>少</span>
-        <span class="lc" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1)"></span>
-        <span class="lc" style="background:rgba(116,185,255,0.3)"></span>
-        <span class="lc" style="background:rgba(116,185,255,0.5)"></span>
-        <span class="lc" style="background:rgba(116,185,255,0.7)"></span>
-        <span class="lc" style="background:var(--accent)"></span>
-        <span>多</span>
-      </div>
-    </section>
-
     <section id="github-projects" class="card">
       <h2><i class="fa-solid fa-folder-open"></i> GitHub 项目</h2>
       <div class="proj-grid" id="projects">
@@ -1410,13 +1017,12 @@ body { padding-top: var(--nav-height); }
   </main>
 </div>
 
-<button class="background-toggle" id="bgToggle" title="切换深色背景"><i class="fa-solid fa-moon"></i></button>
+<button class="background-toggle" id="bgToggle" type="button" title="切换深色背景" aria-label="切换深色背景" aria-pressed="false"><i class="fa-solid fa-moon"></i></button>
 
 <footer>
   <p>© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with <i class="fa-solid fa-heart" style="color:var(--accent2)"></i> &amp; GitHub Pages</p>
 </footer>
 
-<div class="contrib-tip" id="tip"></div>
 
 <script>
 (function initSectionNavigation() {
@@ -1646,21 +1252,397 @@ function initGitHubStats() {
   if (!cached || Date.now() - cached.timestamp > GITHUB_CACHE_MAX_AGE) refreshGitHub({ silent: true });
 }
 
-function bindTip() {
-  const tip = document.getElementById("tip");
-  document.querySelectorAll(".contrib-cell").forEach(cell => {
-    cell.addEventListener("mouseenter", e => {
-      tip.textContent = `${cell.dataset.date} · ${cell.dataset.count} 次贡献`;
-      tip.style.left = e.clientX + "px";
-      tip.style.top = (e.clientY - 10) + "px";
-      tip.classList.add("show");
-    });
-    cell.addEventListener("mouseleave", () => tip.classList.remove("show"));
-  });
-}
+(function initBackgroundFlow() {
+  const canvas = document.getElementById("bg-flow-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
-document.getElementById("bgToggle").addEventListener("click", () => {
-  document.body.classList.toggle("dark-bg");
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const BLUE_STOPS = [
+    [255, 214, 102],
+    [255, 134, 154],
+    [205, 180, 255],
+    [116, 228, 255],
+    [100, 245, 200]
+  ];
+  const DARK_STOPS = [
+    [251, 191, 36],
+    [248, 113, 113],
+    [167, 139, 250],
+    [96, 165, 250],
+    [52, 211, 153]
+  ];
+
+  function clamp01(v) {
+    return v < 0 ? 0 : v > 1 ? 1 : v;
+  }
+
+  function samplePalette(stops, t) {
+    const scaled = clamp01(t) * (stops.length - 1);
+    const idx = Math.min(stops.length - 2, Math.floor(scaled));
+    const frac = scaled - idx;
+    const a = stops[idx];
+    const b = stops[idx + 1];
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * frac),
+      Math.round(a[1] + (b[1] - a[1]) * frac),
+      Math.round(a[2] + (b[2] - a[2]) * frac)
+    ];
+  }
+
+  // Deterministic pseudo-random per cell keeps layout balanced and avoids clustering.
+  function hash2d(cx, cy) {
+    const h = Math.sin(cx * 127.1 + cy * 311.7) * 43758.5453123;
+    return h - Math.floor(h);
+  }
+
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
+  let lastBuiltWidth = 0;
+  let lastBuiltHeight = 0;
+  let particles = [];
+
+  let targetThemeMix = document.body.classList.contains("dark-bg") ? 1 : 0;
+  let themeMix = targetThemeMix;
+
+  const pointer = {
+    targetX: 0,
+    targetY: 0,
+    smoothX: 0,
+    smoothY: 0,
+    vx: 0,
+    vy: 0,
+    dirMoveX: 1,
+    dirMoveY: 0,
+    initialized: false,
+    active: false,
+    isTouch: false,
+    lastMoveAt: 0,
+    strength: 0
+  };
+
+  function ambientAngleAt(nx, ny, timeSec, offset) {
+    return Math.sin(nx * 3.3 + timeSec * 0.28) * 0.72 +
+      Math.cos(ny * 2.8 - timeSec * 0.22) * 0.62 +
+      offset;
+  }
+
+  function buildParticles(w, h) {
+    const cell = w < 768 ? 72 : 84;
+    const cols = Math.max(4, Math.ceil(w / cell) + 1);
+    const rows = Math.max(5, Math.ceil(h / cell) + 1);
+    const startX = (w - (cols - 1) * cell) * 0.5;
+    const startY = (h - (rows - 1) * cell) * 0.5;
+    const next = [];
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const jx = hash2d(c * 3.1 + 1, r * 5.7 + 2);
+        const jy = hash2d(c * 7.3 + 3, r * 2.9 + 4);
+        const jLen = hash2d(c * 11.1, r * 13.7);
+        const jAlpha = hash2d(c * 17.3, r * 19.1);
+        const jColor = hash2d(c * 23.7, r * 29.3);
+        const jPhaseX = hash2d(c * 31.1, r * 37.9);
+        const jPhaseY = hash2d(c * 41.3, r * 43.7);
+
+        const bx = startX + (c + (jx - 0.5) * 0.72) * cell;
+        const by = startY + (r + (jy - 0.5) * 0.72) * cell;
+        const nx = bx / Math.max(1, w);
+        const ny = by / Math.max(1, h);
+        const colorPos = clamp01(0.60 * nx + 0.28 * (1 - ny) + (jColor - 0.5) * 0.16);
+        const angleOffset = (jColor - 0.5) * 0.34;
+
+        next.push({
+          bx,
+          by,
+          baseLen: 4.8 + jLen * 4.0,
+          lineWidth: 1.7 + jAlpha * 0.6,
+          baseAlpha: 0.46 + jAlpha * 0.22,
+          blueRgb: samplePalette(BLUE_STOPS, colorPos),
+          darkRgb: samplePalette(DARK_STOPS, colorPos),
+          driftAmp: 4.0 + jLen * 5.5,
+          driftFreqX: 0.32 + jAlpha * 0.34,
+          driftFreqY: 0.30 + jColor * 0.34,
+          phaseX: jPhaseX * Math.PI * 2,
+          phaseY: jPhaseY * Math.PI * 2,
+          angleOffset,
+          angle: ambientAngleAt(nx, ny, 0, angleOffset),
+          ox: 0,
+          oy: 0,
+          influence: 0
+        });
+      }
+    }
+
+    particles = next;
+    lastBuiltWidth = w;
+    lastBuiltHeight = h;
+  }
+
+  function resize(forceRebuild) {
+    const nextW = window.innerWidth;
+    const nextH = window.innerHeight;
+    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    if (!nextW || !nextH) return;
+    width = nextW;
+    height = nextH;
+    dpr = nextDpr;
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Avoid jarring particle regeneration from small mobile address-bar height shifts.
+    const widthChanged = Math.abs(width - lastBuiltWidth) > 2;
+    const heightJumped = Math.abs(height - lastBuiltHeight) > 120;
+    if (forceRebuild || !particles.length || widthChanged || heightJumped) {
+      buildParticles(width, height);
+    }
+
+    if (reducedMotionQuery.matches) {
+      drawStaticFrame();
+    }
+  }
+
+  function drawParticle(p, cx, cy, angle, len, alpha, mix) {
+    const r = Math.round(p.blueRgb[0] + (p.darkRgb[0] - p.blueRgb[0]) * mix);
+    const g = Math.round(p.blueRgb[1] + (p.darkRgb[1] - p.blueRgb[1]) * mix);
+    const b = Math.round(p.blueRgb[2] + (p.darkRgb[2] - p.blueRgb[2]) * mix);
+
+    const half = len * 0.5;
+    const dx = Math.cos(angle) * half;
+    const dy = Math.sin(angle) * half;
+
+    ctx.strokeStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
+    ctx.lineWidth = p.lineWidth;
+    ctx.beginPath();
+    ctx.moveTo(cx - dx, cy - dy);
+    ctx.lineTo(cx + dx, cy + dy);
+    ctx.stroke();
+  }
+
+  function drawStaticFrame() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineCap = "round";
+    themeMix = targetThemeMix;
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const nx = p.bx / Math.max(1, width);
+      const ny = p.by / Math.max(1, height);
+      const angle = ambientAngleAt(nx, ny, 0, p.angleOffset);
+      p.angle = angle;
+      p.ox = 0;
+      p.oy = 0;
+      p.influence = 0;
+      drawParticle(p, p.bx, p.by, angle, p.baseLen, p.baseAlpha, themeMix);
+    }
+  }
+
+  let rafId = 0;
+  let lastFrameAt = 0;
+
+  function tick(now) {
+    rafId = 0;
+    if (reducedMotionQuery.matches || document.hidden) return;
+
+    const dt = lastFrameAt ? Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000)) : 0.016;
+    lastFrameAt = now;
+    const timeSec = now * 0.001;
+
+    themeMix += (targetThemeMix - themeMix) * (1 - Math.exp(-dt * 8));
+
+    // Expire touch influence automatically after idle so scrolling/taps never stick.
+    if (pointer.isTouch && pointer.active && now - pointer.lastMoveAt > 650) {
+      pointer.active = false;
+    }
+
+    const posLerp = 1 - Math.exp(-dt * 14);
+    const prevX = pointer.smoothX;
+    const prevY = pointer.smoothY;
+    pointer.smoothX += (pointer.targetX - pointer.smoothX) * posLerp;
+    pointer.smoothY += (pointer.targetY - pointer.smoothY) * posLerp;
+
+    const rawVx = (pointer.smoothX - prevX) / dt;
+    const rawVy = (pointer.smoothY - prevY) / dt;
+    const velLerp = 1 - Math.exp(-dt * 10);
+    pointer.vx += (rawVx - pointer.vx) * velLerp;
+    pointer.vy += (rawVy - pointer.vy) * velLerp;
+
+    const speed = Math.hypot(pointer.vx, pointer.vy);
+    const motionMix = Math.min(1, speed / 750);
+    if (speed > 8) {
+      pointer.dirMoveX = pointer.vx / speed;
+      pointer.dirMoveY = pointer.vy / speed;
+    }
+
+    const strengthTarget = pointer.active ? (pointer.isTouch ? 0.85 : 1) : 0;
+    const strengthRate = strengthTarget > pointer.strength ? 9 : 3.2;
+    pointer.strength += (strengthTarget - pointer.strength) * (1 - Math.exp(-dt * strengthRate));
+
+    const radius = Math.min(440, Math.max(250, Math.hypot(width, height) * 0.24));
+    const angleLerp = 1 - Math.exp(-dt * 11);
+    const offsetLerp = 1 - Math.exp(-dt * 9);
+
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineCap = "round";
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      const ax = p.bx + Math.sin(timeSec * p.driftFreqX + p.phaseX) * p.driftAmp;
+      const ay = p.by + Math.cos(timeSec * p.driftFreqY + p.phaseY) * p.driftAmp;
+      const nx = ax / Math.max(1, width);
+      const ny = ay / Math.max(1, height);
+      const ambAngle = ambientAngleAt(nx, ny, timeSec, p.angleOffset);
+
+      let targetVecX = Math.cos(ambAngle);
+      let targetVecY = Math.sin(ambAngle);
+      let influence = 0;
+      let targetOx = 0;
+      let targetOy = 0;
+
+      if (pointer.strength > 0.002) {
+        const dx = ax - pointer.smoothX;
+        const dy = ay - pointer.smoothY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < radius) {
+          const u = 1 - dist / radius;
+          influence = u * u * (3 - 2 * u) * pointer.strength;
+
+          const radX = dist > 1 ? dx / dist : pointer.dirMoveX;
+          const radY = dist > 1 ? dy / dist : pointer.dirMoveY;
+          const tanX = -radY;
+          const tanY = radX;
+
+          // Keep resultant vector strictly non-zero across all angles around the cursor.
+          let fx = radX * (1 - 0.65 * motionMix) + tanX * 0.18 + pointer.dirMoveX * (0.95 * motionMix);
+          let fy = radY * (1 - 0.65 * motionMix) + tanY * 0.18 + pointer.dirMoveY * (0.95 * motionMix);
+          const fLen = Math.hypot(fx, fy) || 1;
+          fx /= fLen;
+          fy /= fLen;
+
+          targetVecX = targetVecX * (1 - influence) + fx * influence;
+          targetVecY = targetVecY * (1 - influence) + fy * influence;
+
+          const disp = influence * (13 + 12 * motionMix);
+          targetOx = fx * disp;
+          targetOy = fy * disp;
+        }
+      }
+
+      const targetAngle = Math.atan2(targetVecY, targetVecX);
+      let delta = targetAngle - p.angle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      p.angle += delta * angleLerp;
+
+      p.ox += (targetOx - p.ox) * offsetLerp;
+      p.oy += (targetOy - p.oy) * offsetLerp;
+      p.influence += (influence - p.influence) * offsetLerp;
+
+      const len = p.baseLen * (1 + 0.85 * p.influence);
+      const alpha = p.baseAlpha + (0.94 - p.baseAlpha) * (p.influence * 0.82);
+      drawParticle(p, ax + p.ox, ay + p.oy, p.angle, len, alpha, themeMix);
+    }
+
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (reducedMotionQuery.matches || document.hidden) return;
+    if (!rafId) {
+      lastFrameAt = 0;
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function stop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function updatePointer(e, fromTouchDown) {
+    if (reducedMotionQuery.matches) return;
+    const isTouch = e.pointerType === "touch";
+    if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
+
+    pointer.isTouch = isTouch;
+    pointer.targetX = e.clientX;
+    pointer.targetY = e.clientY;
+    if (!pointer.initialized || pointer.strength < 0.04 || fromTouchDown) {
+      pointer.smoothX = pointer.targetX;
+      pointer.smoothY = pointer.targetY;
+      pointer.vx = 0;
+      pointer.vy = 0;
+      pointer.initialized = true;
+    }
+    pointer.active = true;
+    pointer.lastMoveAt = performance.now();
+  }
+
+  window.addEventListener("pointermove", e => updatePointer(e, false), { passive: true });
+  window.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch") updatePointer(e, true);
+  }, { passive: true });
+  window.addEventListener("pointerup", e => {
+    if (e.pointerType === "touch") pointer.active = false;
+  }, { passive: true });
+  window.addEventListener("pointercancel", e => {
+    if (e.pointerType === "touch") pointer.active = false;
+  }, { passive: true });
+  document.addEventListener("pointerleave", () => { pointer.active = false; }, { passive: true });
+  window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
+  window.addEventListener("resize", () => resize(false), { passive: true });
+
+  new MutationObserver(() => {
+    targetThemeMix = document.body.classList.contains("dark-bg") ? 1 : 0;
+    if (reducedMotionQuery.matches) drawStaticFrame();
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+  const onMotionChange = () => {
+    if (reducedMotionQuery.matches) {
+      stop();
+      pointer.active = false;
+      pointer.strength = 0;
+      drawStaticFrame();
+    } else {
+      start();
+    }
+  };
+  if (typeof reducedMotionQuery.addEventListener === "function") {
+    reducedMotionQuery.addEventListener("change", onMotionChange);
+  } else if (typeof reducedMotionQuery.addListener === "function") {
+    reducedMotionQuery.addListener(onMotionChange);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stop();
+    } else if (reducedMotionQuery.matches) {
+      drawStaticFrame();
+    } else {
+      start();
+    }
+  });
+
+  resize(true);
+  if (reducedMotionQuery.matches) {
+    drawStaticFrame();
+  } else {
+    start();
+  }
+})();
+
+const bgToggleBtn = document.getElementById("bgToggle");
+bgToggleBtn.addEventListener("click", () => {
+  const isDark = document.body.classList.toggle("dark-bg");
+  bgToggleBtn.setAttribute("aria-pressed", String(isDark));
 });
 
 async function fetchVisitorJson(url) {
@@ -1710,7 +1692,6 @@ async function loadVisitorInfo() {
 
 loadVisitorInfo();
 renderPubs();
-bindTip();
 initGitHubStats();
 </script>
 <script>
@@ -1748,7 +1729,7 @@ initGitHubStats();
 <script>
 
 (function () {
-  const translations = {"本页目录":"On this page","王建成":"Jiancheng Wang","王":"J","安徽大学 · 计算机技术硕士（2024–）":"Master’s Student in Computer Technology · Anhui University (2024–present)","面向开放环境的":"Robust learning and security for ","视觉与多模态智能系统":"visual and multimodal intelligent systems","鲁棒学习与安全，关注分布偏移下的跨域泛化、多模态融合，以及视觉语言模型与世界模型智能体的后门与对抗安全。":" in open environments, focusing on cross-domain generalization under distribution shift, multimodal fusion, and backdoor and adversarial security of vision–language models and world-model agents.","教育邮箱":"University Email","跨域泛化":"Cross-Domain Generalization","多模态融合":"Multimodal Fusion","视觉语言模型":"Vision–Language Models","世界模型智能体":"World-Model Agents","后门攻击":"Backdoor Attacks","对抗安全":"Adversarial Security","语义分割":"Semantic Segmentation","遥感图像融合":"Remote Sensing Image Fusion","欢迎您":"Welcome","IP 估算位置：":"IP-estimated location: ","未知":"Unknown","访客 IP：":"Visitor IP: ","南方科技大学 · 研究助理（RA）":"Southern University of Science and Technology · Research Assistant","中山大学 · 访问学习":"Sun Yat-sen University · Visiting Student","安徽大学 · 计算机技术（硕士）":"Anhui University · Master’s in Computer Technology","西南科技大学 · 软件工程（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Software Engineering","西南科技大学 · 医学影像技术（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Medical Imaging Technology","2026.09 – 至今":"2026.09 – present","2024.09 – 至今":"2024.09 – present","导师：":"Advisor: ","王真伊 副教授":"Assoc. Prof. Zhenyi Wang","王维 副教授":"Assoc. Prof. Wei Wang","严远亭 教授":"Prof. Yuanting Yan","张杨松 教授":"Prof. Yangsong Zhang","何刚":"Gang He","GitHub 数据":"GitHub Statistics","访问量":"Page views","加载中…":"Loading…","次":"views","个":"repos","人":"users","公开仓库":"Public Repositories","关注者":"Followers","关注中":"Following","获得 Star":"Stars Received","常用语言":"Top Languages","刷新":"Refresh","刷新中":"Refreshing","（正在检查更新…）":"(Checking for updates…)","（正在连接 GitHub…）":"(Connecting to GitHub…)","（GitHub API 限额，请稍后重试）":"(GitHub API rate limit; please try again later)","（网络异常，请稍后重试）":"(Network unavailable; please try again later)","研究方向 & 技能":"Research Interests & Skills","多模态学习":"Multimodal Learning","对抗/后门安全":"Adversarial / Backdoor Security","计算机视觉":"Computer Vision","分布偏移泛化":"Generalization under Distribution Shift","自动驾驶感知":"Autonomous Driving Perception","科研经历 / 论文":"Research & Publications","贡献活跃度":"Contribution Activity","一":"Mon","三":"Wed","五":"Fri","过去一年共":"Past year: ","次贡献":" contributions","少":"Less","多":"More","GitHub 项目":"GitHub Projects","记录我的科研绘图":"Research figures and illustrations","© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with":"© 2026 Jiancheng Wang · Anhui University · Built with","二作":"Second Author","一作":"First Author","共同作者":"Co-author","已发表":"Published","在投":"Under Review","Rebuttal 中":"In Rebuttal","论文详情（新标签页）":"Paper details (opens in a new tab)","会议官网（新标签页）":"Conference website (opens in a new tab)","上线后统计":"Available on the live site","暂不可用":"Temporarily unavailable","切换深色背景":"Toggle dark background","OpenReview 个人主页":"OpenReview Profile","项目":"Projects","联系方式":"Contact Details","联系地址":"Contact Address","南方科技大学台州楼501-5(F)":"Room 501-5(F), Taizhou Building, Southern University of Science and Technology","安徽大学":"Anhui University","累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。":"Total page views, including repeat visits and refreshes. Powered by open-source Busuanzi; counting restarted after switching services.","项目经历":"Project Experience","中国南方电网 · 超高压输电公司":"China Southern Power Grid · EHV Power Transmission Company","企业出差":"Business Visit","赴中国南方电网超高压输电公司出差。":"Business visit to China Southern Power Grid’s EHV Power Transmission Company.","王建成 · 个人主页":"Jiancheng Wang · Personal Homepage","王建成 (Jiancheng Wang) · 安徽大学计算机技术硕士 · 面向开放环境的视觉与多模态智能系统鲁棒学习与安全":"Jiancheng Wang · Master’s Student in Computer Technology, Anhui University · Robust learning and security for visual and multimodal intelligent systems in open environments"};
+  const translations = {"本页目录":"On this page","王建成":"Jiancheng Wang","王":"J","安徽大学 · 计算机技术硕士（2024–）":"Master’s Student in Computer Technology · Anhui University (2024–present)","面向开放环境的":"Robust learning and security for ","视觉与多模态智能系统":"visual and multimodal intelligent systems","鲁棒学习与安全，关注分布偏移下的跨域泛化、多模态融合，以及视觉语言模型与世界模型智能体的后门与对抗安全。":" in open environments, focusing on cross-domain generalization under distribution shift, multimodal fusion, and backdoor and adversarial security of vision–language models and world-model agents.","教育邮箱":"University Email","跨域泛化":"Cross-Domain Generalization","多模态融合":"Multimodal Fusion","视觉语言模型":"Vision–Language Models","世界模型智能体":"World-Model Agents","后门攻击":"Backdoor Attacks","对抗安全":"Adversarial Security","语义分割":"Semantic Segmentation","遥感图像融合":"Remote Sensing Image Fusion","欢迎您":"Welcome","IP 估算位置：":"IP-estimated location: ","未知":"Unknown","访客 IP：":"Visitor IP: ","南方科技大学 · 研究助理（RA）":"Southern University of Science and Technology · Research Assistant","中山大学 · 访问学习":"Sun Yat-sen University · Visiting Student","安徽大学 · 计算机技术（硕士）":"Anhui University · Master’s in Computer Technology","西南科技大学 · 软件工程（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Software Engineering","西南科技大学 · 医学影像技术（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Medical Imaging Technology","2026.09 – 至今":"2026.09 – present","2024.09 – 至今":"2024.09 – present","导师：":"Advisor: ","王真伊 副教授":"Assoc. Prof. Zhenyi Wang","王维 副教授":"Assoc. Prof. Wei Wang","严远亭 教授":"Prof. Yuanting Yan","张杨松 教授":"Prof. Yangsong Zhang","何刚":"Gang He","GitHub 数据":"GitHub Statistics","访问量":"Page views","加载中…":"Loading…","次":"views","个":"repos","人":"users","公开仓库":"Public Repositories","关注者":"Followers","关注中":"Following","获得 Star":"Stars Received","常用语言":"Top Languages","刷新":"Refresh","刷新中":"Refreshing","（正在检查更新…）":"(Checking for updates…)","（正在连接 GitHub…）":"(Connecting to GitHub…)","（GitHub API 限额，请稍后重试）":"(GitHub API rate limit; please try again later)","（网络异常，请稍后重试）":"(Network unavailable; please try again later)","研究方向 & 技能":"Research Interests & Skills","多模态学习":"Multimodal Learning","对抗/后门安全":"Adversarial / Backdoor Security","计算机视觉":"Computer Vision","分布偏移泛化":"Generalization under Distribution Shift","自动驾驶感知":"Autonomous Driving Perception","科研经历 / 论文":"Research & Publications","GitHub 项目":"GitHub Projects","记录我的科研绘图":"Research figures and illustrations","© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with":"© 2026 Jiancheng Wang · Anhui University · Built with","二作":"Second Author","一作":"First Author","共同作者":"Co-author","已发表":"Published","在投":"Under Review","Rebuttal 中":"In Rebuttal","论文详情（新标签页）":"Paper details (opens in a new tab)","会议官网（新标签页）":"Conference website (opens in a new tab)","上线后统计":"Available on the live site","暂不可用":"Temporarily unavailable","切换深色背景":"Toggle dark background","OpenReview 个人主页":"OpenReview Profile","项目":"Projects","联系方式":"Contact Details","联系地址":"Contact Address","南方科技大学台州楼501-5(F)":"Room 501-5(F), Taizhou Building, Southern University of Science and Technology","安徽大学":"Anhui University","累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。":"Total page views, including repeat visits and refreshes. Powered by open-source Busuanzi; counting restarted after switching services.","项目经历":"Project Experience","中国南方电网 · 超高压输电公司":"China Southern Power Grid · EHV Power Transmission Company","企业出差":"Business Visit","赴中国南方电网超高压输电公司出差。":"Business visit to China Southern Power Grid’s EHV Power Transmission Company.","王建成 · 个人主页":"Jiancheng Wang · Personal Homepage","王建成 (Jiancheng Wang) · 安徽大学计算机技术硕士 · 面向开放环境的视觉与多模态智能系统鲁棒学习与安全":"Jiancheng Wang · Master’s Student in Computer Technology, Anhui University · Robust learning and security for visual and multimodal intelligent systems in open environments"};
   Object.assign(translations, {
     "学术组织与会员": "Professional Memberships",
     "ACM 专业会员": "ACM Professional Member",
@@ -1789,7 +1770,6 @@ initGitHubStats();
     if ((m = text.match(/^（缓存于 (.+)）$/))) return '(Cached ' + m[1] + ')';
     if ((m = text.match(/^（GitHub 限额，显示 (.+) 缓存）$/))) return '(GitHub rate limit; cached ' + m[1] + ')';
     if ((m = text.match(/^（网络异常，显示 (.+) 缓存）$/))) return '(Network unavailable; cached ' + m[1] + ')';
-    if ((m = text.match(/^(.+) · (\d+) 次贡献$/))) return m[1] + ' · ' + m[2] + ' contributions';
     return text;
   }
   function translated(raw) {
@@ -1838,7 +1818,6 @@ initGitHubStats();
     document.title = language === 'en' ? english(originalTitle) : originalTitle;
     description.content = language === 'en' ? english(originalDescription) : originalDescription;
     document.querySelectorAll('[data-language]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.language === language)));
-    document.getElementById('tip').classList.remove('show');
     if (remember) {
       try { localStorage.setItem('jiancheng25-language', language); } catch (_) {}
       try {
