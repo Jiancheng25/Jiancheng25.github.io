@@ -322,6 +322,7 @@ footer a { color: var(--accent); text-decoration: none; }
 .language-switch button[aria-pressed="true"] { background: #c0e3ff; color: #173d6b; font-weight: 700; }
 .language-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .experience-entry { display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 14px; }
+.membership-logo { width: min(34%, 140px); height: auto; flex: none; align-self: center; background: white; border-radius: 4px; }
 .experience-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 44px; height: 44px; color: #ffda85; background: rgba(255,218,133,0.14); border-radius: 12px; font-size: 22px; }
 .experience-logo { background: #fff; align-self: center; overflow: hidden; }
 .experience-logo img { display: block; width: 36px; height: 28px; object-fit: contain; }
@@ -427,6 +428,18 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
   </aside>
 
   <main class="content-area">
+    <section id="memberships" class="card" aria-labelledby="memberships-title">
+      <h2 id="memberships-title"><i class="fa-solid fa-users" aria-hidden="true"></i> 学术组织与会员</h2>
+      <article class="experience-entry">
+        <!-- ACM logo from https://women.acm.org/graphics/, unchanged, CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/ -->
+        <img class="membership-logo" src="/assets/acm-logo.png" width="255" height="80" alt="Association for Computing Machinery">
+        <div class="experience-content">
+          <h3><a href="/assets/documents/acm-professional-membership.pdf" target="_blank" rel="noopener noreferrer">ACM 专业会员</a></h3>
+          <div class="experience-meta"><time datetime="2026-12">2026 年 12 月起</time></div>
+        </div>
+      </article>
+    </section>
+
     <section class="card github-stats">
       <div class="github-stats-heading">
         <h2><i class="fa-solid fa-chart-line"></i> GitHub 数据</h2>
@@ -471,17 +484,6 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
           <h3><a href="https://www.ehv.csg.cn/" target="_blank" rel="noopener noreferrer">中国南方电网 · 超高压输电公司</a></h3>
           <div class="experience-meta"><time datetime="2025-09-08">2025.09.08</time><span>–</span><time datetime="2025-09-28">2025.09.28</time><span class="badge badge-venue">企业出差</span></div>
           <p>赴中国南方电网超高压输电公司出差。</p>
-        </div>
-      </article>
-    </section>
-
-    <section id="memberships" class="card" aria-labelledby="memberships-title">
-      <h2 id="memberships-title"><i class="fa-solid fa-users" aria-hidden="true"></i> 学术组织与会员</h2>
-      <article class="experience-entry">
-        <div class="experience-icon" aria-hidden="true"><i class="fa-solid fa-id-card"></i></div>
-        <div class="experience-content">
-          <h3><a href="https://www.acm.org/" target="_blank" rel="noopener noreferrer">ACM 专业会员</a></h3>
-          <div class="experience-meta"><time datetime="2026-12">2026 年 12 月起</time></div>
         </div>
       </article>
     </section>
