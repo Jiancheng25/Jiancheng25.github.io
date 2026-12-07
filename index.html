@@ -239,7 +239,8 @@ body.dark-bg {
 .badge { padding: 2px 9px; border-radius: 10px; font-weight: 600; }
 .badge-venue { background: rgba(116,185,255,0.2); color: var(--accent); border: 1px solid rgba(116,185,255,0.4); }
 a.badge-venue { text-decoration: underline; text-underline-offset: 0.15em; }
-a.badge-venue:focus { outline: 2px solid currentColor; outline-offset: 2px; }
+a.badge-venue:hover { border-color: currentColor; text-decoration-thickness: 2px; }
+a.badge-venue:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .pub-title a { color: inherit; text-decoration: none; transition: color .2s ease; }
 .pub-title a:hover { color: #b8e4ff; text-decoration: underline; text-underline-offset: 4px; }
 .pub-title a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 3px; }
@@ -1240,13 +1241,13 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
 const USER = "Jiancheng25";
 
 const PUBLICATIONS = [
-  { t:"Robust Label Propagation and Graph Embedding for Cross-Domain Image Classification", v:"IEEE IoT Journal", url:"https://ieeexplore.ieee.org/document/10742006", linkLabel:"论文详情（新标签页）", y:"2025", r:"二作", s:"published" },
-  { t:"Class-Conditioned Optimal Transport-based Sample Selection for Deep Adaptation Networks", v:"ACBD", url:"https://ieeexplore.ieee.org/document/11366696", linkLabel:"论文详情（新标签页）", y:"2025", r:"共同作者", s:"published" },
-  { t:"Channel Fusion for Adversarial Domain Adaptation by Sharpness-Aware Minimization", v:"ACM Transactions on Intelligent Systems and Technology (ACM TIST)", y:"2026", r:"二作", s:"accepted" },
-  { t:"Multimodal Backdoor Attack on VLMs for Autonomous Driving via Graffiti and Cross-Lingual Triggers", v:"Pattern Analysis and Applications", url:"https://link.springer.com/article/10.1007/s10044-026-01724-w", linkLabel:"论文详情（新标签页）", y:"2026", r:"一作", s:"published" },
-  { t:"AirTrojan: Stealthy Backdoor Attacks on Wireless Modulation Classification Using Over-the-Air Trigger Injection", v:"EAI Mobimedia", url:"https://mobimedia.eai-conferences.org/2026/", linkLabel:"会议官网（新标签页）", y:"2026", r:"一作", s:"published" },
-  { t:"Domain Adaptive Object Detection via Dual-Stream Bilevel-Cycle Optimization", v:"ECCV", url:"https://link.springer.com/chapter/10.1007/978-3-032-37556-8_8", linkLabel:"论文详情（新标签页）", y:"2026", r:"共同作者", s:"published" },
-  { t:"LiteOT-Fuse: Lightweight RGB–Thermal Semantic Segmentation via Spatially Constrained Local Optimal Transport", v:"ICESS 2026", url:"https://ieee-hyper-intelligence.org/2026/icess/index.html", linkLabel:"会议官网（新标签页）", y:"2026", r:"一作", s:"published" },
+  { t:"Robust Label Propagation and Graph Embedding for Cross-Domain Image Classification", v:"IEEE IoT Journal", venueUrl:"https://ieee-iotj.org/", url:"https://ieeexplore.ieee.org/document/10742006", linkLabel:"论文详情（新标签页）", y:"2025", r:"二作", s:"published" },
+  { t:"Class-Conditioned Optimal Transport-based Sample Selection for Deep Adaptation Networks", v:"ACBD", venueUrl:"https://cbd-conference.net/2025/home", conference:true, url:"https://ieeexplore.ieee.org/document/11366696", linkLabel:"论文详情（新标签页）", y:"2025", r:"共同作者", s:"published" },
+  { t:"Channel Fusion for Adversarial Domain Adaptation by Sharpness-Aware Minimization", v:"ACM Transactions on Intelligent Systems and Technology (ACM TIST)", venueUrl:"https://dl.acm.org/journal/tist", y:"2026", r:"二作", s:"accepted" },
+  { t:"Multimodal Backdoor Attack on VLMs for Autonomous Driving via Graffiti and Cross-Lingual Triggers", v:"Pattern Analysis and Applications", venueUrl:"https://link.springer.com/journal/10044", url:"https://link.springer.com/article/10.1007/s10044-026-01724-w", linkLabel:"论文详情（新标签页）", y:"2026", r:"一作", s:"published" },
+  { t:"AirTrojan: Stealthy Backdoor Attacks on Wireless Modulation Classification Using Over-the-Air Trigger Injection", v:"EAI Mobimedia", venueUrl:"https://mobimedia.eai-conferences.org/2026/", conference:true, url:"https://mobimedia.eai-conferences.org/2026/", linkLabel:"会议官网（新标签页）", y:"2026", r:"一作", s:"published" },
+  { t:"Domain Adaptive Object Detection via Dual-Stream Bilevel-Cycle Optimization", v:"ECCV", venueUrl:"https://eccv.ecva.net/Conferences/2026", conference:true, url:"https://link.springer.com/chapter/10.1007/978-3-032-37556-8_8", linkLabel:"论文详情（新标签页）", y:"2026", r:"共同作者", s:"published" },
+  { t:"LiteOT-Fuse: Lightweight RGB–Thermal Semantic Segmentation via Spatially Constrained Local Optimal Transport", v:"ICESS 2026", venueUrl:"https://ieee-hyper-intelligence.org/2026/icess/index.html", conference:true, url:"https://ieee-hyper-intelligence.org/2026/icess/index.html", linkLabel:"会议官网（新标签页）", y:"2026", r:"一作", s:"published" },
   { t:"TempQ-Jail: Query-Constrained Candidate Ranking for Text-to-Video Jailbreak Attacks", v:"Visual Intelligence", venueUrl:"https://link.springer.com/journal/44267", url:"https://arxiv.org/abs/2609.31032", linkLabel:"arXiv 预印本（新标签页）", y:"2026", r:"二作", s:"accepted" }
 ];
 const STATUS_TEXT = { preprint:"预印本", accepted:"已录用", published:"已发表", todo:"在投", rebuttal:"Rebuttal 中" };
@@ -1257,8 +1258,9 @@ function renderPubs() {
     const title = p.url
       ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer" title="${p.linkLabel}">${p.t}</a>`
       : p.t;
+    const venueLabel = `${p.v} ${p.conference ? "会议" : "期刊"}官网（新标签页）`;
     const venue = p.venueUrl
-      ? `<a class="badge badge-venue" href="${p.venueUrl}" target="_blank" rel="noopener noreferrer" aria-label="${p.v} 期刊官网（新标签页）" title="${p.v} 期刊官网（新标签页）">${p.v}</a>`
+      ? `<a class="badge badge-venue" href="${p.venueUrl}" target="_blank" rel="noopener noreferrer" aria-label="${venueLabel}" title="${venueLabel}">${p.v}</a>`
       : `<span class="badge badge-venue">${p.v}</span>`;
     const yearLabel = { preprint: "预印本年份", accepted: "录用年份" }[p.s] || "发表年份";
     return `<div class="pub-item">
@@ -1502,7 +1504,6 @@ initGitHubStats();
     "预印本": "Preprint",
     "已录用": "Accepted",
     "arXiv 预印本（新标签页）": "arXiv preprint (opens in a new tab)",
-    "Visual Intelligence 期刊官网（新标签页）": "Visual Intelligence journal homepage (opens in a new tab)",
     "轻量多模态语义分割": "Lightweight Multimodal Segmentation",
     "局部最优传输与可靠性门控的 RGB–热红外融合。": "RGB–thermal fusion via local optimal transport and reliability gating.",
     "ICESS 投稿": "ICESS Submission",
@@ -1523,6 +1524,7 @@ initGitHubStats();
   function english(text) {
     if (Object.prototype.hasOwnProperty.call(translations, text)) return translations[text];
     let m;
+    if ((m = text.match(/^(.+) (期刊|会议)官网（新标签页）$/))) return m[1] + (m[2] === "会议" ? " conference website" : " journal homepage") + " (opens in a new tab)";
     if ((m = text.match(/^录用年份 (\d{4})$/))) return 'Acceptance year ' + m[1];
     if ((m = text.match(/^预印本年份 (\d{4})$/))) return 'Preprint year ' + m[1];
     if ((m = text.match(/^发表年份 (\d{4})$/))) return 'Publication year ' + m[1];
