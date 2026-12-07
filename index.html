@@ -253,6 +253,7 @@ body.dark-bg {
 }
 .badge-role { background: rgba(253,121,168,0.2); color: var(--accent2); border: 1px solid rgba(253,121,168,0.4); }
 .badge-status { background: rgba(0,184,148,0.2); color: #55efc4; border: 1px solid rgba(0,184,148,0.4); }
+.badge-status.accepted { background: #503477; color: #f3e8ff; border-color: #c4a2ed; }
 .badge-status.todo { background: rgba(253,203,110,0.2); color: #ffeaa7; border-color: rgba(253,203,110,0.4); }
 .badge-status.rebuttal { background: rgba(214,48,49,0.2); color: #ff7675; border-color: rgba(214,48,49,0.4); }
 .research-subsection-title {
@@ -1251,7 +1252,6 @@ const STATUS_TEXT = { preprint:"预印本", accepted:"已录用", published:"已
 function renderPubs() {
   const box = document.getElementById("pubs");
   box.innerHTML = [...PUBLICATIONS].sort((a, b) => Number(b.y) - Number(a.y)).map(p => {
-    const sc = p.s === "rebuttal" ? "rebuttal" : (p.s === "todo" ? "todo" : "");
     const title = p.url
       ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer" title="${p.linkLabel}">${p.t}</a>`
       : p.t;
@@ -1261,7 +1261,7 @@ function renderPubs() {
       <div class="pub-meta">
         <span class="badge badge-venue">${p.v}</span>
         <span class="badge badge-role">${p.r}</span>
-        <span class="badge badge-status ${sc}">${STATUS_TEXT[p.s]}</span>
+        <span class="badge badge-status ${p.s}">${STATUS_TEXT[p.s]}</span>
       </div>
       <span class="pub-year" aria-label="${yearLabel} ${p.y}">${p.y}</span>
     </div>`;
