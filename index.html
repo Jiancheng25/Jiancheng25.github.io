@@ -387,6 +387,7 @@ footer a { color: var(--accent); text-decoration: none; }
 .language-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .experience-entry { display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 14px; }
 .membership-logo { width: min(34%, 140px); height: auto; flex: none; align-self: center; background: white; border-radius: 4px; }
+.membership-email a { color: #b8e4ff; overflow-wrap: anywhere; text-underline-offset: 2px; }
 .experience-icon { display: flex; align-items: center; justify-content: center; flex: 0 0 44px; height: 44px; color: #ffda85; background: rgba(255,218,133,0.14); border-radius: 12px; font-size: 22px; }
 .experience-logo { background: #fff; align-self: center; overflow: hidden; }
 .experience-logo img { display: block; width: 36px; height: 28px; object-fit: contain; }
@@ -438,6 +439,7 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
     <div class="contact-details" role="group" aria-label="联系方式">
       <a class="contact-card" href="mailto:e24301271@stu.ahu.edu.cn"><div class="email-copy"><span class="contact-label">教育邮箱</span>e24301271@stu.ahu.edu.cn</div><img class="email-logo" src="/assets/ahu-logo.png" alt="安徽大学" width="36" height="36"></a>
       <a class="contact-card" href="mailto:wjc2360784351@gmail.com"><div class="email-copy"><span class="contact-label">Gmail</span>wjc2360784351@gmail.com</div><img class="email-logo" src="/assets/google-logo.png" alt="Google" width="36" height="36"></a>
+      <a class="contact-card" href="mailto:jianchengw@acm.org"><div class="email-copy"><span class="contact-label">ACM 邮箱</span>jianchengw@acm.org</div><img class="email-logo" src="/assets/acm-logo.png" alt="" width="36" height="36"></a>
       <div class="contact-card"><div><span class="contact-label">联系地址</span><span>南方科技大学台州楼501-5(F)</span></div></div>
     </div>
     <div class="welcome-card">
@@ -498,6 +500,7 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
         <div class="experience-content">
           <h3><a href="/assets/documents/acm-professional-membership.pdf" target="_blank" rel="noopener noreferrer">ACM 专业会员</a></h3>
           <div class="experience-meta"><time datetime="2026-12">2026 年 12 月起</time></div>
+          <div class="experience-meta membership-email"><span>ACM 邮箱</span><a href="mailto:jianchengw@acm.org">jianchengw@acm.org</a></div>
         </div>
       </article>
     </section>
@@ -1496,6 +1499,7 @@ initGitHubStats();
   Object.assign(translations, {
     "学术组织与会员": "Professional Memberships",
     "ACM 专业会员": "ACM Professional Member",
+    "ACM 邮箱": "ACM Email",
     "2026 年 12 月起": "December 2026–present",
     "核心研究方向": "Core Research Directions",
     "工具与技术栈": "Tools & Engineering Stack",
