@@ -406,51 +406,58 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
   html[lang="en"] .stats-label { min-width: auto; }
 }
 
+:root { --nav-height: 64px; }
+body { padding-top: var(--nav-height); }
 .section-nav {
   position: fixed;
-  z-index: 10;
-  left: max(16px, calc((100% - 1400px) / 4 - 100px));
-  top: clamp(32px, 15vh, 160px);
-  width: 220px;
-  max-height: 75vh;
-  overflow-y: auto;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: rgba(40, 71, 121, .9);
+  inset: 0 0 auto;
+  z-index: 1010;
+  background: rgba(29, 57, 103, .94);
   backdrop-filter: blur(18px);
-  box-shadow: 0 8px 26px rgba(12, 30, 61, .18);
+  border-bottom: 1px solid var(--border);
 }
-.dark-bg .section-nav { background: rgba(31, 42, 61, .95); }
-.section-nav summary { padding: 6px 2px; color: #fff; font-weight: 700; cursor: pointer; }
-.section-nav ul { list-style: none; margin-top: 6px; }
-.section-nav a {
-  display: block; padding: 7px 10px; border-inline-start: 3px solid transparent;
-  color: #eef6ff; font-size: 14px; text-decoration: none; border-radius: 4px;
+.dark-bg .section-nav, .dark-bg .section-nav ul { background-color: #202a3a; }
+.nav-inner {
+  height: var(--nav-height);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
 }
-.section-nav a:hover { background: var(--glass-strong); }
-.section-nav a[aria-current] {
-  background: rgba(116,185,255,.18); border-color: #a5d8ff; color: #fff; font-weight: 700;
+.nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
+.nav-avatar {
+  display: grid; place-items: center; position: relative; overflow: hidden;
+  width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+  background: linear-gradient(135deg, #619aca, #996ba1); color: white;
 }
-.section-nav :focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-.content-area > section { scroll-margin-top: 16px; }
+.nav-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.section-nav summary { display: none; cursor: pointer; }
+.section-nav ul { display: flex; align-items: center; gap: 2px; list-style: none; }
+.section-nav a, .section-nav summary {
+  padding: 9px 8px; border-radius: 6px; font-size: 14px; color: #eef6ff; text-decoration: none;
+}
+.section-nav a { display: block; }
+.section-nav a:hover, .section-nav summary:hover { background: var(--glass-strong); }
+.section-nav a[aria-current] { background: rgba(116,185,255,.18); box-shadow: inset 0 -2px #a5d8ff; color: white; }
+.section-nav :focus-visible { outline: 2px solid white; outline-offset: 1px; }
+.content-area > section { scroll-margin-top: calc(var(--nav-height) + 12px); }
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
 }
-@media (width < 1840px) {
-  .section-nav {
-    position: sticky;
-    top: 0;
-    left: auto;
-    width: fit-content;
-    max-width: calc(100% - 24px);
-    margin-left: max(12px, calc((100% - 1400px) / 2 + 12px));
-    padding: 3px 12px;
-    border-radius: 0 0 12px 12px;
+@media (max-width: 1199px) {
+  :root { --nav-height: 56px; }
+  .nav-inner { padding-inline: 18px; }
+  .section-nav summary { display: list-item; padding: 12px; }
+  .section-nav ul {
+    position: absolute; top: 100%; right: 18px; display: block;
+    width: min(250px, calc(100% - 36px)); max-height: calc(100dvh - var(--nav-height) - 12px);
+    overflow: auto; padding: 6px; border: 1px solid var(--border);
+    border-radius: 0 0 12px 12px; background: #274875; box-shadow: 0 8px 22px rgba(10,20,40,.22);
   }
-  .section-nav details[open] { width: min(210px, 75vw); }
-  .section-nav summary { min-height: 38px; line-height: 26px; }
-  .content-area > section { scroll-margin-top: 56px; }
+  .section-nav a { padding: 12px; }
 }
 </style>
 </head>
@@ -458,19 +465,25 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
 <nav class="language-toolbar" aria-label="Language / 语言">
   <div class="language-switch"><button type="button" data-language="zh" aria-pressed="true" lang="zh-CN">中文</button><button type="button" data-language="en" aria-pressed="false" lang="en">English</button></div>
 </nav>
-<nav class="section-nav" aria-labelledby="toc-title">
-  <details>
-    <summary id="toc-title">本页目录</summary>
-    <ul>
-      <li><a href="#memberships">学术组织与会员</a></li>
-      <li><a href="#github-stats">GitHub 数据</a></li>
-      <li><a href="#research-skills">研究方向 &amp; 技能</a></li>
-      <li><a href="#publications">科研经历 / 论文</a></li>
-      <li><a href="#project-experience">项目经历</a></li>
-      <li><a href="#contributions">贡献活跃度</a></li>
-      <li><a href="#github-projects">GitHub 项目</a></li>
-    </ul>
-  </details>
+<nav class="section-nav" aria-label="本页目录">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <span class="nav-avatar" aria-hidden="true"><span>王</span><img src="data:image/jpeg;base64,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" alt=""></span>
+      <span>王建成</span>
+    </div>
+    <details open>
+      <summary id="toc-title">本页目录</summary>
+      <ul>
+        <li><a href="#memberships">学术组织与会员</a></li>
+        <li><a href="#github-stats">GitHub 数据</a></li>
+        <li><a href="#research-skills">研究方向 &amp; 技能</a></li>
+        <li><a href="#publications">科研经历 / 论文</a></li>
+        <li><a href="#project-experience">项目经历</a></li>
+        <li><a href="#contributions">贡献活跃度</a></li>
+        <li><a href="#github-projects">GitHub 项目</a></li>
+      </ul>
+    </details>
+  </div>
 </nav>
 <div class="main-container">
   <aside class="sidebar">
@@ -1305,7 +1318,7 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
 (function initSectionNavigation() {
   const nav = document.querySelector('.section-nav');
   const details = nav.querySelector('details');
-  const desktop = matchMedia('(min-width: 1840px)');
+  const desktop = matchMedia('(min-width: 1200px)');
   function setLayout() { details.open = desktop.matches; }
   setLayout();
   desktop.addEventListener('change', setLayout);
@@ -1330,7 +1343,12 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
     const link = event.target.closest('a');
     if (link) {
       requestedHash = link.hash;
-      closeMenu();
+      if (!desktop.matches) {
+        closeMenu();
+        const target = document.getElementById(link.hash.slice(1));
+        target.tabIndex = -1;
+        target.focus({ preventScroll: true });
+      }
       schedule();
     }
   });
@@ -1345,7 +1363,7 @@ html[lang="en"] .timeline-title { line-height: 1.5; }
   let scheduled = false;
   function update() {
     scheduled = false;
-    const offset = desktop.matches ? 16 : 56;
+    const offset = parseFloat(getComputedStyle(sections[0]).scrollMarginTop);
     const bottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight;
     let index = bottom ? sections.length - 1 : 0;
     if (bottom && requestedHash) {
