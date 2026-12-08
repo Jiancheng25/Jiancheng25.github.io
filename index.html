@@ -389,14 +389,14 @@ body { padding-top: var(--nav-height); }
   border-bottom-color: rgba(165, 216, 255, .16);
 }
 .nav-inner {
-  height: var(--nav-height);
+  min-height: 64px;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 0 30px;
-  display: flex;
+  padding: 4px clamp(12px, 2vw, 30px);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
+  gap: clamp(8px, 1vw, 18px);
 }
 .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
 .nav-avatar {
@@ -405,11 +405,18 @@ body { padding-top: var(--nav-height); }
   background: linear-gradient(135deg, #619aca, #996ba1); color: white;
 }
 .nav-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.section-nav details { margin-left: auto; }
-.section-nav .visit-counter { margin-left: 0; }
-.section-nav summary { display: none; cursor: pointer; }
-.section-nav ul { display: flex; align-items: center; gap: 2px; list-style: none; }
-.section-nav a, .section-nav summary {
+.section-nav ul {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 4px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.section-nav li { flex: none; }
+.section-nav a {
   position: relative;
   padding: 10px 8px;
   border-radius: 8px;
@@ -454,8 +461,7 @@ body { padding-top: var(--nav-height); }
   transform: scaleX(1);
   box-shadow: 0 0 8px rgba(116, 185, 255, .40), 0 1px 10px rgba(168, 220, 255, .18);
 }
-.section-nav a:focus-visible,
-.section-nav summary:focus-visible {
+.section-nav a:focus-visible {
   color: #ffffff;
   outline: 1.5px solid rgba(216, 241, 255, .94);
   outline-offset: 1px;
@@ -470,77 +476,23 @@ body { padding-top: var(--nav-height); }
     animation: none;
   }
   .section-nav a,
-  .section-nav a::after,
-  .section-nav summary {
+  .section-nav a::after {
     transition: none;
   }
 }
-@media (max-width: 600px) {
-  .nav-brand { min-width: 34px; overflow: hidden; }
+@media (max-width: 1100px) {
+  :root { --nav-height: 96px; }
+  .nav-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; }
+  .nav-brand { min-width: 0; overflow: hidden; }
   .nav-avatar { flex: none; }
   .nav-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  .section-nav .visit-counter { grid-column: 2; grid-row: 1; }
+  .section-nav ul { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (max-width: 600px) {
   #visit-counter-status { max-width: 105px; white-space: normal; }
-  .section-nav { width: 100vw; }
-  .section-nav .nav-inner { gap: 6px; padding-inline: 8px; }
-  .section-nav summary { font-size: 13px; }
   .section-nav .visit-counter { display: grid; grid-template-columns: auto auto; gap: 0 5px; line-height: 1.3; }
   .visit-counter > i { grid-row: span 2; }
-}
-@media (max-width: 1399px) {
-  :root { --nav-height: 56px; }
-  .nav-inner { padding-inline: 18px; }
-  .section-nav summary {
-    display: list-item;
-    padding: 8px 13px;
-    border: 1px solid rgba(188, 224, 255, .22);
-    background: rgba(255, 255, 255, .05);
-    color: rgba(235, 244, 255, .90);
-  }
-  .section-nav summary:hover,
-  .section-nav details[open] > summary {
-    color: #ffffff;
-    background: rgba(116, 185, 255, .12);
-    border-color: rgba(165, 216, 255, .36);
-  }
-  .section-nav ul {
-    position: absolute; top: 100%; right: 18px; display: block;
-    width: min(250px, calc(100% - 36px)); max-height: calc(100dvh - var(--nav-height) - 12px);
-    overflow: auto; padding: 8px;
-    border: 1px solid rgba(188, 224, 255, .22);
-    border-radius: 0 0 14px 14px;
-    background: #214074;
-    box-shadow: 0 14px 30px rgba(8, 20, 44, .36);
-  }
-  .dark-bg .section-nav ul {
-    background: #1d2736;
-    border-color: rgba(165, 216, 255, .18);
-  }
-  .section-nav a { padding: 10px 14px 10px 16px; }
-  .section-nav a::after {
-    left: 6px;
-    right: auto;
-    top: 9px;
-    bottom: 9px;
-    width: 2.5px;
-    height: auto;
-    background: linear-gradient(180deg, rgba(116, 185, 255, .28), #9bd4ff 50%, rgba(116, 185, 255, .28));
-    transform: scaleY(.35);
-  }
-  .section-nav a:not([aria-current]):hover {
-    background: linear-gradient(90deg, rgba(116, 185, 255, .07), transparent 85%);
-  }
-  .section-nav a:not([aria-current]):hover::after {
-    opacity: .42;
-    transform: scaleY(.6);
-  }
-  .section-nav a[aria-current] {
-    background: linear-gradient(90deg, rgba(116, 185, 255, .14), rgba(116, 185, 255, .02) 82%, transparent);
-  }
-  .section-nav a[aria-current]::after {
-    opacity: 1;
-    transform: scaleY(1);
-    box-shadow: 0 0 8px rgba(116, 185, 255, .44);
-  }
 }
 </style>
 </head>
@@ -555,17 +507,14 @@ body { padding-top: var(--nav-height); }
       <span class="nav-avatar" aria-hidden="true"><span>王</span><img src="data:image/jpeg;base64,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" alt=""></span>
       <span>王建成</span>
     </div>
-    <details open>
-      <summary id="toc-title">本页目录</summary>
-      <ul>
-        <li><a href="#memberships">学术组织与会员</a></li>
-        <li><a href="#research-skills">研究方向 &amp; 技能</a></li>
-        <li><a href="#language-proficiency">语言能力</a></li>
-        <li><a href="#publications">科研经历 / 论文</a></li>
-        <li><a href="#project-experience">项目经历</a></li>
-        <li><a href="#github-projects">GitHub 项目</a></li>
-      </ul>
-    </details>
+    <ul>
+      <li><a href="#memberships">学术会员</a></li>
+      <li><a href="#research-skills">研究与技能</a></li>
+      <li><a href="#language-proficiency">语言</a></li>
+      <li><a href="#publications">科研论文</a></li>
+      <li><a href="#project-experience">项目经历</a></li>
+      <li><a href="#github-projects">GitHub 项目</a></li>
+    </ul>
     <div class="visit-counter" title="累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。" role="status" aria-live="polite">
       <i class="fa-solid fa-eye" aria-hidden="true"></i>
       <span>访问量</span>
@@ -1017,39 +966,16 @@ body { padding-top: var(--nav-height); }
 <script>
 (function initSectionNavigation() {
   const nav = document.querySelector('.section-nav');
-  const details = nav.querySelector('details');
-  const desktop = matchMedia('(min-width: 1400px)');
-  function setLayout() { details.open = desktop.matches; }
-  setLayout();
-  desktop.addEventListener('change', setLayout);
-
   const links = Array.from(nav.querySelectorAll('a'));
   const sections = links.map(link => document.getElementById(link.hash.slice(1)));
-  function closeMenu() {
-    if (desktop.matches || !details.open) return;
-    details.open = false;
-  }
-  document.addEventListener('click', event => {
-    if (!nav.contains(event.target)) closeMenu();
-  });
-  nav.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !desktop.matches) {
-      closeMenu();
-      nav.querySelector('summary').focus();
-    }
-  });
   let requestedHash = location.hash;
   nav.addEventListener('click', event => {
     const link = event.target.closest('a');
     if (link) {
       requestedHash = link.hash;
-      if (!desktop.matches) {
-        closeMenu();
-        const target = document.getElementById(link.hash.slice(1));
-        target.tabIndex = -1;
-        target.focus({ preventScroll: true });
-        requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
-      }
+      const target = document.getElementById(link.hash.slice(1));
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
       schedule();
     }
   });
@@ -1085,6 +1011,12 @@ body { padding-top: var(--nav-height); }
   function schedule() {
     if (!scheduled) { scheduled = true; requestAnimationFrame(update); }
   }
+  function measureNav() {
+    document.documentElement.style.setProperty('--nav-height', nav.offsetHeight + 'px');
+    schedule();
+  }
+  measureNav();
+  new ResizeObserver(measureNav).observe(nav);
   addEventListener('scroll', schedule, { passive: true });
   addEventListener('resize', schedule);
   new ResizeObserver(schedule).observe(document.querySelector('.main-container'));
@@ -1604,6 +1536,10 @@ renderPubs();
 (function () {
   const translations = {"本页目录":"On this page","王建成":"Jiancheng Wang","王":"J","安徽大学 · 计算机技术硕士（2024–）":"Master’s Student in Computer Technology · Anhui University (2024–present)","面向开放环境的":"Robust learning and security for ","视觉与多模态智能系统":"visual and multimodal intelligent systems","鲁棒学习与安全，关注分布偏移下的跨域泛化、多模态融合，以及视觉语言模型与世界模型智能体的后门与对抗安全。":" in open environments, focusing on cross-domain generalization under distribution shift, multimodal fusion, and backdoor and adversarial security of vision–language models and world-model agents.","教育邮箱":"University Email","跨域泛化":"Cross-Domain Generalization","多模态融合":"Multimodal Fusion","视觉语言模型":"Vision–Language Models","世界模型智能体":"World-Model Agents","后门攻击":"Backdoor Attacks","对抗安全":"Adversarial Security","语义分割":"Semantic Segmentation","遥感图像融合":"Remote Sensing Image Fusion","欢迎您":"Welcome","IP 估算位置：":"IP-estimated location: ","未知":"Unknown","访客 IP：":"Visitor IP: ","南方科技大学 · 研究助理（RA）":"Southern University of Science and Technology · Research Assistant","中山大学 · 访问学习":"Sun Yat-sen University · Visiting Student","安徽大学 · 计算机技术（硕士）":"Anhui University · Master’s in Computer Technology","西南科技大学 · 软件工程（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Software Engineering","西南科技大学 · 医学影像技术（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Medical Imaging Technology","2026.09 – 至今":"2026.09 – present","2024.09 – 至今":"2024.09 – present","导师：":"Advisor: ","王真伊 副教授":"Assoc. Prof. Zhenyi Wang","王维 副教授":"Assoc. Prof. Wei Wang","严远亭 教授":"Prof. Yuanting Yan","张杨松 教授":"Prof. Yangsong Zhang","何刚":"Gang He","访问量":"Page views","加载中…":"Loading…","研究方向 & 技能":"Research Interests & Skills","多模态学习":"Multimodal Learning","对抗/后门安全":"Adversarial / Backdoor Security","计算机视觉":"Computer Vision","分布偏移泛化":"Generalization under Distribution Shift","自动驾驶感知":"Autonomous Driving Perception","科研经历 / 论文":"Research & Publications","GitHub 项目":"GitHub Projects","记录我的科研绘图":"Research figures and illustrations","© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with":"© 2026 Jiancheng Wang · Anhui University · Built with","二作":"Second Author","一作":"First Author","共同作者":"Co-author","已发表":"Published","在投":"Under Review","Rebuttal 中":"In Rebuttal","论文详情（新标签页）":"Paper details (opens in a new tab)","会议官网（新标签页）":"Conference website (opens in a new tab)","上线后统计":"Live site only","暂不可用":"Unavailable","切换深色背景":"Toggle dark background","OpenReview 个人主页":"OpenReview Profile","项目":"Projects","联系方式":"Contact Details","联系地址":"Contact Address","南方科技大学台州楼501-5(F)":"Room 501-5(F), Taizhou Building, Southern University of Science and Technology","安徽大学":"Anhui University","累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。":"Total page views, including repeat visits and refreshes. Powered by open-source Busuanzi; counting restarted after switching services.","项目经历":"Project Experience","中国南方电网 · 超高压输电公司":"China Southern Power Grid · EHV Power Transmission Company","企业出差":"Business Visit","赴中国南方电网超高压输电公司出差。":"Business visit to China Southern Power Grid’s EHV Power Transmission Company.","王建成 · 个人主页":"Jiancheng Wang · Personal Homepage","王建成 (Jiancheng Wang) · 安徽大学计算机技术硕士 · 面向开放环境的视觉与多模态智能系统鲁棒学习与安全":"Jiancheng Wang · Master’s Student in Computer Technology, Anhui University · Robust learning and security for visual and multimodal intelligent systems in open environments"};
   Object.assign(translations, {
+    "学术会员": "Memberships",
+    "研究与技能": "Research & Skills",
+    "语言": "Languages",
+    "科研论文": "Publications",
     "语言能力": "Language Proficiency",
     "2021 年 6 月": "June 2021",
     "2022 年 6 月": "June 2022",
