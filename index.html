@@ -390,13 +390,11 @@ body { padding-top: var(--nav-height); }
 }
 .nav-inner {
   min-height: 64px;
-  max-width: 1400px;
-  margin: 0 auto;
   padding: 4px clamp(12px, 2vw, 30px);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: 1fr auto auto;
   align-items: center;
-  gap: clamp(8px, 1vw, 18px);
+  gap: 8px;
 }
 .nav-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
 .nav-avatar {
@@ -408,8 +406,7 @@ body { padding-top: var(--nav-height); }
 .section-nav ul {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 2px;
+  gap: 4px;
   padding: 4px;
   overflow-x: auto;
   list-style: none;
