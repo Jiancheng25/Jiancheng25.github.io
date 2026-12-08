@@ -196,24 +196,6 @@ body.dark-bg {
 }
 .card h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 18px; font-weight: 600; }
 .card h2 i { color: #fff; }
-.stats-line { display: flex; align-items: baseline; gap: 10px; font-size: 15px; line-height: 1.7; margin-bottom: 8px; }
-.stats-label { color: rgba(255,255,255,0.7); font-weight: 500; min-width: 90px; flex-shrink: 0; }
-.stats-text { color: rgba(255,255,255,0.95); flex: 1; }
-.highlight-number { color: var(--accent); font-weight: 700; font-size: 1.15em; margin: 0 3px; }
-.language-tag { display: inline-block; padding: 2px 8px; border-radius: 5px; font-size: 12px; font-weight: 500; margin-right: 6px; margin-bottom: 4px; background: rgba(132,157,195,0.57); color: #fff; font-family: 'Monaco','Menlo',monospace; }
-.data-note { font-size: 12px; color: rgba(255,255,255,0.62); margin-left: 8px; }
-.refresh-btn {
-  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
-  margin-left: 8px; padding: 5px 10px;
-  color: #fff; background: rgba(116,185,255,0.18);
-  border: 1px solid rgba(116,185,255,0.45); border-radius: 12px;
-  font: inherit; font-size: 12px; cursor: pointer; transition: all .25s ease;
-}
-.refresh-btn:hover { background: rgba(116,185,255,0.32); transform: translateY(-1px); }
-.refresh-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.refresh-btn:disabled { cursor: wait; opacity: 0.72; transform: none; }
-.refresh-btn.is-loading i { animation: refresh-spin .8s linear infinite; }
-@keyframes refresh-spin { to { transform: rotate(360deg); } }
 .pub-list { display: flex; flex-direction: column; gap: 14px; }
 .pub-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; background: var(--glass-strong); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; transition: all .3s ease; }
 .pub-item:hover { background: rgba(255,255,255,0.15); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
@@ -345,22 +327,15 @@ footer a { color: var(--accent); text-decoration: none; }
   .main-container { grid-template-columns: 1fr; gap: 20px; padding: 18px; }
   .sidebar { order: -1; }
   .proj-grid { grid-template-columns: 1fr; }
-  .stats-line { flex-direction: column; align-items: flex-start; gap: 2px; }
-  .stats-label { min-width: auto; }
 }
 
 /* Homepage visit counter */
-.github-stats-heading {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
-}
-.github-stats-heading h2 { margin-bottom: 0; }
 .visit-counter {
   display: inline-flex; align-items: center; gap: 7px; margin-left: auto;
   padding: 7px 12px; border: 1px solid rgba(116,185,255,0.35);
   border-radius: 12px; background: rgba(116,185,255,0.12);
   color: rgba(255,255,255,0.85); font-size: 13px;
-  max-width: 100%; flex-wrap: wrap;
+  flex: none; white-space: nowrap;
 }
 .visit-counter > i { color: var(--accent); }
 .visit-counter strong { color: var(--accent); font-variant-numeric: tabular-nums; }
@@ -392,12 +367,10 @@ footer a { color: var(--accent); text-decoration: none; }
 .experience-content h3 { font-size: 16px; line-height: 1.4; margin-bottom: 5px; }
 .experience-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #d3e2f6; }
 .experience-content p { font-size: 13px; line-height: 1.5; color: #dce7f7; margin-top: 6px; }
-html[lang="en"] .stats-label { min-width: 135px; }
 html[lang="en"] .profile-en { display: none; }
 html[lang="en"] .timeline-title { line-height: 1.5; }
 @media (max-width: 768px) {
   .experience-entry { padding: 12px 16px; gap: 12px; }
-  html[lang="en"] .stats-label { min-width: auto; }
 }
 
 :root { --nav-height: 64px; }
@@ -432,6 +405,8 @@ body { padding-top: var(--nav-height); }
   background: linear-gradient(135deg, #619aca, #996ba1); color: white;
 }
 .nav-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.section-nav details { margin-left: auto; }
+.section-nav .visit-counter { margin-left: 0; }
 .section-nav summary { display: none; cursor: pointer; }
 .section-nav ul { display: flex; align-items: center; gap: 2px; list-style: none; }
 .section-nav a, .section-nav summary {
@@ -491,8 +466,7 @@ body { padding-top: var(--nav-height); }
   html { scroll-behavior: smooth; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .decoration,
-  .refresh-btn.is-loading i {
+  .decoration {
     animation: none;
   }
   .section-nav a,
@@ -501,11 +475,18 @@ body { padding-top: var(--nav-height); }
     transition: none;
   }
 }
-@media (min-width: 1200px) and (max-width: 1340px) {
-  .nav-inner { padding-inline: 22px; gap: 12px; }
-  html[lang="en"] .section-nav a { padding-inline: 7px; font-size: 13.5px; }
+@media (max-width: 600px) {
+  .nav-brand { min-width: 34px; overflow: hidden; }
+  .nav-avatar { flex: none; }
+  .nav-brand > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+  #visit-counter-status { max-width: 105px; white-space: normal; }
+  .section-nav { width: 100vw; }
+  .section-nav .nav-inner { gap: 6px; padding-inline: 8px; }
+  .section-nav summary { font-size: 13px; }
+  .section-nav .visit-counter { display: grid; grid-template-columns: auto auto; gap: 0 5px; line-height: 1.3; }
+  .visit-counter > i { grid-row: span 2; }
 }
-@media (max-width: 1199px) {
+@media (max-width: 1399px) {
   :root { --nav-height: 56px; }
   .nav-inner { padding-inline: 18px; }
   .section-nav summary {
@@ -578,14 +559,19 @@ body { padding-top: var(--nav-height); }
       <summary id="toc-title">本页目录</summary>
       <ul>
         <li><a href="#memberships">学术组织与会员</a></li>
-        <li><a href="#language-proficiency">语言能力</a></li>
-        <li><a href="#github-stats">GitHub 数据</a></li>
         <li><a href="#research-skills">研究方向 &amp; 技能</a></li>
+        <li><a href="#language-proficiency">语言能力</a></li>
         <li><a href="#publications">科研经历 / 论文</a></li>
         <li><a href="#project-experience">项目经历</a></li>
         <li><a href="#github-projects">GitHub 项目</a></li>
       </ul>
     </details>
+    <div class="visit-counter" title="累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。" role="status" aria-live="polite">
+      <i class="fa-solid fa-eye" aria-hidden="true"></i>
+      <span>访问量</span>
+      <span id="visit-counter-status">加载中…</span>
+      <span id="visit-counter-result" hidden><strong id="busuanzi_site_pv"></strong></span>
+    </div>
   </div>
 </nav>
 <div class="main-container">
@@ -680,41 +666,6 @@ body { padding-top: var(--nav-height); }
           <div class="experience-meta membership-email"><span>ACM 邮箱</span><a href="mailto:jianchengw@acm.org">jianchengw@acm.org</a></div>
         </div>
       </article>
-    </section>
-
-    <section id="language-proficiency" class="card" aria-labelledby="language-proficiency-title">
-      <h2 id="language-proficiency-title"><i class="fa-solid fa-language" aria-hidden="true"></i> 语言能力</h2>
-      <article class="experience-entry">
-        <div class="experience-content">
-          <h3>CET-6</h3>
-          <div class="experience-meta"><time datetime="2022-06">2022 年 6 月</time><span>总分 461</span></div>
-          <a class="report-link" href="/assets/documents/cet-six-public.pdf" target="_blank" rel="noopener noreferrer">公开版成绩报告（PDF）</a>
-        </div>
-      </article>
-      <article class="experience-entry">
-        <div class="experience-content">
-          <h3>CET-4</h3>
-          <div class="experience-meta"><time datetime="2021-06">2021 年 6 月</time><span>总分 498</span></div>
-          <a class="report-link" href="/assets/documents/cet-four-public.pdf" target="_blank" rel="noopener noreferrer">公开版成绩报告（PDF）</a>
-        </div>
-      </article>
-    </section>
-
-    <section id="github-stats" class="card github-stats">
-      <div class="github-stats-heading">
-        <h2><i class="fa-solid fa-chart-line"></i> GitHub 数据</h2>
-        <div class="visit-counter" title="累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。" role="status" aria-live="polite">
-          <i class="fa-solid fa-eye" aria-hidden="true"></i>
-          <span>访问量</span>
-          <span id="visit-counter-status">加载中…</span>
-          <span id="visit-counter-result" hidden><strong id="busuanzi_site_pv"></strong> 次</span>
-        </div>
-      </div>
-      <div class="stats-line"><span class="stats-label">公开仓库</span><span class="stats-text"><span class="highlight-number" id="gh-repos">7</span> 个</span></div>
-      <div class="stats-line"><span class="stats-label">关注者</span><span class="stats-text"><span class="highlight-number" id="gh-followers">0</span> 人</span></div>
-      <div class="stats-line"><span class="stats-label">关注中</span><span class="stats-text"><span class="highlight-number" id="gh-following">2</span> 人</span></div>
-      <div class="stats-line"><span class="stats-label">获得 Star</span><span class="stats-text"><span class="highlight-number" id="gh-stars">1</span> ★</span></div>
-      <div class="stats-line"><span class="stats-label">常用语言</span><span class="stats-text" id="gh-langs"><span class="language-tag">Python</span><span class="language-tag">HTML</span><span class="language-tag">C#</span></span><span class="data-note" id="gh-note" aria-live="polite">（正在检查更新…）</span><button class="refresh-btn" id="gh-refresh" type="button"><i class="fa-solid fa-rotate-right"></i><span>刷新</span></button></div>
     </section>
 
     <section id="research-skills" class="card" aria-labelledby="research-skills-title">
@@ -983,6 +934,24 @@ body { padding-top: var(--nav-height); }
       </div>
     </section>
 
+    <section id="language-proficiency" class="card" aria-labelledby="language-proficiency-title">
+      <h2 id="language-proficiency-title"><i class="fa-solid fa-language" aria-hidden="true"></i> 语言能力</h2>
+      <article class="experience-entry">
+        <div class="experience-content">
+          <h3>CET-6</h3>
+          <div class="experience-meta"><time datetime="2022-06">2022 年 6 月</time><span>总分 461</span></div>
+          <a class="report-link" href="/assets/documents/cet-six-public.pdf" target="_blank" rel="noopener noreferrer">公开版成绩报告（PDF）</a>
+        </div>
+      </article>
+      <article class="experience-entry">
+        <div class="experience-content">
+          <h3>CET-4</h3>
+          <div class="experience-meta"><time datetime="2021-06">2021 年 6 月</time><span>总分 498</span></div>
+          <a class="report-link" href="/assets/documents/cet-four-public.pdf" target="_blank" rel="noopener noreferrer">公开版成绩报告（PDF）</a>
+        </div>
+      </article>
+    </section>
+
     <section id="publications" class="card">
       <h2><i class="fa-solid fa-flask"></i> 科研经历 / 论文</h2>
       <div class="pub-list" id="pubs"></div>
@@ -1049,7 +1018,7 @@ body { padding-top: var(--nav-height); }
 (function initSectionNavigation() {
   const nav = document.querySelector('.section-nav');
   const details = nav.querySelector('details');
-  const desktop = matchMedia('(min-width: 1200px)');
+  const desktop = matchMedia('(min-width: 1400px)');
   function setLayout() { details.open = desktop.matches; }
   setLayout();
   desktop.addEventListener('change', setLayout);
@@ -1079,6 +1048,7 @@ body { padding-top: var(--nav-height); }
         const target = document.getElementById(link.hash.slice(1));
         target.tabIndex = -1;
         target.focus({ preventScroll: true });
+        requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
       }
       schedule();
     }
@@ -1121,8 +1091,6 @@ body { padding-top: var(--nav-height); }
   update();
 })();
 
-const USER = "Jiancheng25";
-
 const PUBLICATIONS = [
   { t:"Robust Label Propagation and Graph Embedding for Cross-Domain Image Classification", v:"IEEE IoT Journal", venueUrl:"https://ieee-iotj.org/", url:"https://ieeexplore.ieee.org/document/10742006", linkLabel:"论文详情（新标签页）", y:"2025", r:"二作", s:"published" },
   { t:"Class-Conditioned Optimal Transport-based Sample Selection for Deep Adaptation Networks", v:"ACBD", venueUrl:"https://cbd-conference.net/2025/home", conference:true, url:"https://ieeexplore.ieee.org/document/11366696", linkLabel:"论文详情（新标签页）", y:"2025", r:"共同作者", s:"published" },
@@ -1156,121 +1124,6 @@ function renderPubs() {
       <span class="pub-year" aria-label="${yearLabel} ${p.y}">${p.y}</span>
     </div>`;
   }).join("");
-}
-
-async function githubJson(url) {
-  const r = await fetch(url, { headers: { Accept: "application/vnd.github.v3+json" }, cache: "no-store" });
-  if (!r.ok) {
-    const error = new Error(`${r.status} ${r.statusText}`);
-    error.status = r.status;
-    error.rateLimitReset = r.headers.get("x-ratelimit-reset");
-    throw error;
-  }
-  return r.json();
-}
-
-const GITHUB_CACHE_KEY = "jiancheng25-github-stats-v1";
-const GITHUB_CACHE_MAX_AGE = 30 * 60 * 1000;
-let githubRefreshing = false;
-
-function applyGitHubSnapshot(snapshot) {
-  if (!snapshot) return;
-  if (snapshot.repos != null) document.getElementById("gh-repos").textContent = snapshot.repos;
-  if (snapshot.followers != null) document.getElementById("gh-followers").textContent = snapshot.followers;
-  if (snapshot.following != null) document.getElementById("gh-following").textContent = snapshot.following;
-  if (snapshot.stars != null) document.getElementById("gh-stars").textContent = snapshot.stars;
-  if (Array.isArray(snapshot.languages) && snapshot.languages.length) {
-    document.getElementById("gh-langs").innerHTML = snapshot.languages.map(l => `<span class="language-tag">${l}</span>`).join("");
-  }
-}
-
-function readGitHubCache() {
-  try { return JSON.parse(localStorage.getItem(GITHUB_CACHE_KEY)); }
-  catch (_) { return null; }
-}
-
-function writeGitHubCache(snapshot) {
-  try { localStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify(snapshot)); }
-  catch (_) { /* 浏览器禁用本地存储时仍可正常刷新 */ }
-}
-
-function syncTimeText(timestamp) {
-  return new Intl.DateTimeFormat("zh-CN", {
-    month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
-  }).format(new Date(timestamp));
-}
-
-async function refreshGitHub({ silent = false } = {}) {
-  if (githubRefreshing) return;
-  githubRefreshing = true;
-  const note = document.getElementById("gh-note");
-  const button = document.getElementById("gh-refresh");
-  button.disabled = true;
-  button.classList.add("is-loading");
-  button.querySelector("span").textContent = "刷新中";
-  note.textContent = silent ? "（正在检查更新…）" : "（正在连接 GitHub…）";
-
-  const cached = readGitHubCache();
-  const snapshot = cached ? { ...cached } : { timestamp: 0 };
-  let updated = false;
-  let rateLimited = false;
-
-  try {
-    const repos = await githubJson(`https://api.github.com/users/${USER}/repos?per_page=100&sort=updated`);
-    if (Array.isArray(repos)) {
-      snapshot.repos = repos.length;
-      snapshot.stars = repos.reduce((sum, repo) => sum + (repo.stargazers_count || 0), 0);
-      const langCount = {};
-      repos.forEach(r => { if (r.language) langCount[r.language] = (langCount[r.language]||0)+1; });
-      snapshot.languages = Object.entries(langCount).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([language]) => language);
-      updated = true;
-    }
-  } catch (e) {
-    rateLimited = e.status === 403 || e.status === 429;
-    console.warn("仓库及语言数据刷新失败:", e);
-  }
-
-  if (!rateLimited) {
-    try {
-      const user = await githubJson(`https://api.github.com/users/${USER}`);
-      snapshot.repos = user.public_repos ?? snapshot.repos;
-      snapshot.followers = user.followers ?? snapshot.followers;
-      snapshot.following = user.following ?? snapshot.following;
-      updated = true;
-    } catch (e) {
-      rateLimited = e.status === 403 || e.status === 429;
-      console.warn("用户数据刷新失败:", e);
-    }
-  }
-
-  if (updated) {
-    snapshot.timestamp = Date.now();
-    applyGitHubSnapshot(snapshot);
-    writeGitHubCache(snapshot);
-    note.textContent = `（更新于 ${syncTimeText(snapshot.timestamp)}）`;
-  } else if (cached) {
-    applyGitHubSnapshot(cached);
-    note.textContent = rateLimited
-      ? `（GitHub 限额，显示 ${syncTimeText(cached.timestamp)} 缓存）`
-      : `（网络异常，显示 ${syncTimeText(cached.timestamp)} 缓存）`;
-  } else {
-    note.textContent = rateLimited ? "（GitHub API 限额，请稍后重试）" : "（网络异常，请稍后重试）";
-  }
-
-  button.disabled = false;
-  button.classList.remove("is-loading");
-  button.querySelector("span").textContent = "刷新";
-  githubRefreshing = false;
-}
-
-function initGitHubStats() {
-  const cached = readGitHubCache();
-  if (cached) {
-    applyGitHubSnapshot(cached);
-    document.getElementById("gh-note").textContent = `（缓存于 ${syncTimeText(cached.timestamp)}）`;
-  }
-  document.getElementById("gh-refresh").addEventListener("click", () => refreshGitHub());
-  if (!cached || Date.now() - cached.timestamp > GITHUB_CACHE_MAX_AGE) refreshGitHub({ silent: true });
 }
 
 (function initBackgroundFlow() {
@@ -1713,7 +1566,6 @@ async function loadVisitorInfo() {
 
 loadVisitorInfo();
 renderPubs();
-initGitHubStats();
 </script>
 <script>
 
@@ -1750,7 +1602,7 @@ initGitHubStats();
 <script>
 
 (function () {
-  const translations = {"本页目录":"On this page","王建成":"Jiancheng Wang","王":"J","安徽大学 · 计算机技术硕士（2024–）":"Master’s Student in Computer Technology · Anhui University (2024–present)","面向开放环境的":"Robust learning and security for ","视觉与多模态智能系统":"visual and multimodal intelligent systems","鲁棒学习与安全，关注分布偏移下的跨域泛化、多模态融合，以及视觉语言模型与世界模型智能体的后门与对抗安全。":" in open environments, focusing on cross-domain generalization under distribution shift, multimodal fusion, and backdoor and adversarial security of vision–language models and world-model agents.","教育邮箱":"University Email","跨域泛化":"Cross-Domain Generalization","多模态融合":"Multimodal Fusion","视觉语言模型":"Vision–Language Models","世界模型智能体":"World-Model Agents","后门攻击":"Backdoor Attacks","对抗安全":"Adversarial Security","语义分割":"Semantic Segmentation","遥感图像融合":"Remote Sensing Image Fusion","欢迎您":"Welcome","IP 估算位置：":"IP-estimated location: ","未知":"Unknown","访客 IP：":"Visitor IP: ","南方科技大学 · 研究助理（RA）":"Southern University of Science and Technology · Research Assistant","中山大学 · 访问学习":"Sun Yat-sen University · Visiting Student","安徽大学 · 计算机技术（硕士）":"Anhui University · Master’s in Computer Technology","西南科技大学 · 软件工程（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Software Engineering","西南科技大学 · 医学影像技术（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Medical Imaging Technology","2026.09 – 至今":"2026.09 – present","2024.09 – 至今":"2024.09 – present","导师：":"Advisor: ","王真伊 副教授":"Assoc. Prof. Zhenyi Wang","王维 副教授":"Assoc. Prof. Wei Wang","严远亭 教授":"Prof. Yuanting Yan","张杨松 教授":"Prof. Yangsong Zhang","何刚":"Gang He","GitHub 数据":"GitHub Statistics","访问量":"Page views","加载中…":"Loading…","次":"views","个":"repos","人":"users","公开仓库":"Public Repositories","关注者":"Followers","关注中":"Following","获得 Star":"Stars Received","常用语言":"Top Languages","刷新":"Refresh","刷新中":"Refreshing","（正在检查更新…）":"(Checking for updates…)","（正在连接 GitHub…）":"(Connecting to GitHub…)","（GitHub API 限额，请稍后重试）":"(GitHub API rate limit; please try again later)","（网络异常，请稍后重试）":"(Network unavailable; please try again later)","研究方向 & 技能":"Research Interests & Skills","多模态学习":"Multimodal Learning","对抗/后门安全":"Adversarial / Backdoor Security","计算机视觉":"Computer Vision","分布偏移泛化":"Generalization under Distribution Shift","自动驾驶感知":"Autonomous Driving Perception","科研经历 / 论文":"Research & Publications","GitHub 项目":"GitHub Projects","记录我的科研绘图":"Research figures and illustrations","© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with":"© 2026 Jiancheng Wang · Anhui University · Built with","二作":"Second Author","一作":"First Author","共同作者":"Co-author","已发表":"Published","在投":"Under Review","Rebuttal 中":"In Rebuttal","论文详情（新标签页）":"Paper details (opens in a new tab)","会议官网（新标签页）":"Conference website (opens in a new tab)","上线后统计":"Available on the live site","暂不可用":"Temporarily unavailable","切换深色背景":"Toggle dark background","OpenReview 个人主页":"OpenReview Profile","项目":"Projects","联系方式":"Contact Details","联系地址":"Contact Address","南方科技大学台州楼501-5(F)":"Room 501-5(F), Taizhou Building, Southern University of Science and Technology","安徽大学":"Anhui University","累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。":"Total page views, including repeat visits and refreshes. Powered by open-source Busuanzi; counting restarted after switching services.","项目经历":"Project Experience","中国南方电网 · 超高压输电公司":"China Southern Power Grid · EHV Power Transmission Company","企业出差":"Business Visit","赴中国南方电网超高压输电公司出差。":"Business visit to China Southern Power Grid’s EHV Power Transmission Company.","王建成 · 个人主页":"Jiancheng Wang · Personal Homepage","王建成 (Jiancheng Wang) · 安徽大学计算机技术硕士 · 面向开放环境的视觉与多模态智能系统鲁棒学习与安全":"Jiancheng Wang · Master’s Student in Computer Technology, Anhui University · Robust learning and security for visual and multimodal intelligent systems in open environments"};
+  const translations = {"本页目录":"On this page","王建成":"Jiancheng Wang","王":"J","安徽大学 · 计算机技术硕士（2024–）":"Master’s Student in Computer Technology · Anhui University (2024–present)","面向开放环境的":"Robust learning and security for ","视觉与多模态智能系统":"visual and multimodal intelligent systems","鲁棒学习与安全，关注分布偏移下的跨域泛化、多模态融合，以及视觉语言模型与世界模型智能体的后门与对抗安全。":" in open environments, focusing on cross-domain generalization under distribution shift, multimodal fusion, and backdoor and adversarial security of vision–language models and world-model agents.","教育邮箱":"University Email","跨域泛化":"Cross-Domain Generalization","多模态融合":"Multimodal Fusion","视觉语言模型":"Vision–Language Models","世界模型智能体":"World-Model Agents","后门攻击":"Backdoor Attacks","对抗安全":"Adversarial Security","语义分割":"Semantic Segmentation","遥感图像融合":"Remote Sensing Image Fusion","欢迎您":"Welcome","IP 估算位置：":"IP-estimated location: ","未知":"Unknown","访客 IP：":"Visitor IP: ","南方科技大学 · 研究助理（RA）":"Southern University of Science and Technology · Research Assistant","中山大学 · 访问学习":"Sun Yat-sen University · Visiting Student","安徽大学 · 计算机技术（硕士）":"Anhui University · Master’s in Computer Technology","西南科技大学 · 软件工程（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Software Engineering","西南科技大学 · 医学影像技术（本科）":"Southwest University of Science and Technology · Undergraduate Studies in Medical Imaging Technology","2026.09 – 至今":"2026.09 – present","2024.09 – 至今":"2024.09 – present","导师：":"Advisor: ","王真伊 副教授":"Assoc. Prof. Zhenyi Wang","王维 副教授":"Assoc. Prof. Wei Wang","严远亭 教授":"Prof. Yuanting Yan","张杨松 教授":"Prof. Yangsong Zhang","何刚":"Gang He","访问量":"Page views","加载中…":"Loading…","研究方向 & 技能":"Research Interests & Skills","多模态学习":"Multimodal Learning","对抗/后门安全":"Adversarial / Backdoor Security","计算机视觉":"Computer Vision","分布偏移泛化":"Generalization under Distribution Shift","自动驾驶感知":"Autonomous Driving Perception","科研经历 / 论文":"Research & Publications","GitHub 项目":"GitHub Projects","记录我的科研绘图":"Research figures and illustrations","© 2026 王建成 (Jiancheng Wang) · 安徽大学 · Built with":"© 2026 Jiancheng Wang · Anhui University · Built with","二作":"Second Author","一作":"First Author","共同作者":"Co-author","已发表":"Published","在投":"Under Review","Rebuttal 中":"In Rebuttal","论文详情（新标签页）":"Paper details (opens in a new tab)","会议官网（新标签页）":"Conference website (opens in a new tab)","上线后统计":"Live site only","暂不可用":"Unavailable","切换深色背景":"Toggle dark background","OpenReview 个人主页":"OpenReview Profile","项目":"Projects","联系方式":"Contact Details","联系地址":"Contact Address","南方科技大学台州楼501-5(F)":"Room 501-5(F), Taizhou Building, Southern University of Science and Technology","安徽大学":"Anhui University","累计页面访问次数（PV），重复访问或刷新也会计入；由开源不蒜子提供统计；统计服务更换后重新累计。":"Total page views, including repeat visits and refreshes. Powered by open-source Busuanzi; counting restarted after switching services.","项目经历":"Project Experience","中国南方电网 · 超高压输电公司":"China Southern Power Grid · EHV Power Transmission Company","企业出差":"Business Visit","赴中国南方电网超高压输电公司出差。":"Business visit to China Southern Power Grid’s EHV Power Transmission Company.","王建成 · 个人主页":"Jiancheng Wang · Personal Homepage","王建成 (Jiancheng Wang) · 安徽大学计算机技术硕士 · 面向开放环境的视觉与多模态智能系统鲁棒学习与安全":"Jiancheng Wang · Master’s Student in Computer Technology, Anhui University · Robust learning and security for visual and multimodal intelligent systems in open environments"};
   Object.assign(translations, {
     "语言能力": "Language Proficiency",
     "2021 年 6 月": "June 2021",
@@ -1793,10 +1645,6 @@ initGitHubStats();
     if ((m = text.match(/^录用年份 (\d{4})$/))) return 'Acceptance year ' + m[1];
     if ((m = text.match(/^预印本年份 (\d{4})$/))) return 'Preprint year ' + m[1];
     if ((m = text.match(/^发表年份 (\d{4})$/))) return 'Publication year ' + m[1];
-    if ((m = text.match(/^（更新于 (.+)）$/))) return '(Updated ' + m[1] + ')';
-    if ((m = text.match(/^（缓存于 (.+)）$/))) return '(Cached ' + m[1] + ')';
-    if ((m = text.match(/^（GitHub 限额，显示 (.+) 缓存）$/))) return '(GitHub rate limit; cached ' + m[1] + ')';
-    if ((m = text.match(/^（网络异常，显示 (.+) 缓存）$/))) return '(Network unavailable; cached ' + m[1] + ')';
     return text;
   }
   function translated(raw) {
