@@ -15,7 +15,7 @@
 :root {
   --accent: #74b9ff;
   --accent2: #fd79a8;
-  --glass: rgba(19, 44, 92, 0.44);
+  --glass: rgba(21, 54, 108, 0.89);
   --glass-strong: rgba(255,255,255,0.08);
   --border: rgba(255,255,255,0.25);
 }
@@ -24,18 +24,10 @@ body {
   min-height: 100vh;
   color: #fff;
   overflow-x: hidden;
-  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #667eea 100%);
-  background-size: cover;
-  background-attachment: fixed;
+  background: #fff;
 }
-body::before {
-  content: '';
-  position: fixed; inset: 0;
-  background: rgba(255,255,255,0.05);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  z-index: -1; pointer-events: none;
-}
+body:not(.dark-bg) .background-toggle { background: #234574; }
+body:not(.dark-bg) footer :is(p,a) { color: #234574; }
 body.dark-bg {
   --glass: rgba(18, 20, 26, 0.52);
   --glass-strong: rgba(255,255,255,0.06);
@@ -1057,614 +1049,102 @@ function renderPubs() {
 }
 
 (function initBackgroundFlow() {
-  const canvas = document.getElementById("bg-flow-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
+  const canvas = document.getElementById('bg-flow-canvas');
+  const ctx = canvas.getContext('2d');
   if (!ctx) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pointer = { x: 0, y: 0 };
+  let width, height, field, points, frame, last;
+  let time = 0, offsetX = 0, offsetY = 0;
 
-  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-  const TWO_PI = Math.PI * 2;
-
-  // Balanced cyclic spectrum tuned for crisp readability against both blue and dark backgrounds.
-  const BLUE_STOPS = [
-    [104, 236, 255],
-    [144, 186, 255],
-    [198, 152, 255],
-    [255, 132, 174],
-    [255, 198, 96],
-    [108, 244, 200]
-  ];
-  const DARK_STOPS = [
-    [86, 178, 255],
-    [136, 142, 255],
-    [196, 132, 252],
-    [251, 113, 133],
-    [251, 191, 36],
-    [52, 211, 153]
-  ];
-
-  function clamp01(v) {
-    return v < 0 ? 0 : v > 1 ? 1 : v;
-  }
-
-  function smoothstep(edge0, edge1, x) {
-    const t = clamp01((x - edge0) / (edge1 - edge0));
-    return t * t * (3 - 2 * t);
-  }
-
-  function sampleCyclicPalette(stops, t) {
-    const wrapped = ((t % 1) + 1) % 1;
-    const scaled = wrapped * stops.length;
-    const idx = Math.floor(scaled) % stops.length;
-    const nextIdx = (idx + 1) % stops.length;
-    const frac = scaled - Math.floor(scaled);
-    const a = stops[idx];
-    const b = stops[nextIdx];
-    return [
-      Math.round(a[0] + (b[0] - a[0]) * frac),
-      Math.round(a[1] + (b[1] - a[1]) * frac),
-      Math.round(a[2] + (b[2] - a[2]) * frac)
-    ];
-  }
-
-  function hash2d(cx, cy) {
-    const h = Math.sin(cx * 127.1 + cy * 311.7) * 43758.5453123;
-    return h - Math.floor(h);
-  }
-
-  let width = 0;
-  let height = 0;
-  let dpr = 1;
-  let lastBuiltWidth = 0;
-  let lastBuiltHeight = 0;
-  let particles = [];
-
-  let targetThemeMix = document.body.classList.contains("dark-bg") ? 1 : 0;
-  let themeMix = targetThemeMix;
-
-  const focus = {
-    x: 0,
-    y: 0,
-    vx: 0,
-    vy: 0,
-    initialized: false
-  };
-
-  const pointer = {
-    targetX: 0,
-    targetY: 0,
-    smoothX: 0,
-    smoothY: 0,
-    vx: 0,
-    vy: 0,
-    dirMoveX: 1,
-    dirMoveY: 0,
-    initialized: false,
-    active: false,
-    isTouch: false,
-    lastMoveAt: 0,
-    lastPointerEventAt: 0,
-    strength: 0
-  };
-
-  function getRestCenter(w, h, timeSec) {
-    const isNarrow = w < 768;
-    const baseX = w * (isNarrow ? 0.50 : 0.53);
-    const baseY = h * (isNarrow ? 0.45 : 0.49);
-    if (!timeSec) return { x: baseX, y: baseY };
-    return {
-      x: baseX + w * 0.032 * Math.sin(timeSec * 0.21),
-      y: baseY + h * 0.028 * Math.cos(timeSec * 0.16)
-    };
-  }
-
-  function buildParticles(w, h) {
-    const isNarrow = w < 768;
-    const area = w * h;
-    const ringCount = isNarrow ? 150 : Math.min(350, Math.max(240, Math.round(area / 4000)));
-    const fieldCount = isNarrow ? 80 : Math.min(185, Math.max(120, Math.round(area / 7800)));
-    const dustCount = isNarrow ? 50 : Math.min(125, Math.max(75, Math.round(area / 11800)));
-    const rest = getRestCenter(w, h, 0);
-    const next = [];
-
-    function makeParticle(bx, by, tier, idxSeed) {
-      const jLen = hash2d(idxSeed * 1.7 + 1, tier * 13.1);
-      const jAlpha = hash2d(idxSeed * 2.3 + 5, tier * 17.7);
-      const jColor = hash2d(idxSeed * 3.1 + 9, tier * 23.3);
-      const jPhaseX = hash2d(idxSeed * 4.7 + 11, tier * 29.9);
-      const jPhaseY = hash2d(idxSeed * 5.9 + 13, tier * 31.1);
-      const jStiff = hash2d(idxSeed * 6.3 + 17, tier * 37.3);
-
-      let baseLen;
-      let lineWidth;
-      let baseAlpha;
-      let driftAmp;
-
-      if (tier === 0) {
-        // Fine atmospheric speckles for peripheral depth.
-        baseLen = 1.4 + jLen * 1.5;
-        lineWidth = 1.3 + jAlpha * 0.45;
-        baseAlpha = 0.24 + jAlpha * 0.22;
-        driftAmp = 3.2 + jLen * 4.0;
-      } else if (tier === 2) {
-        // Crisp capsule dashes concentrated along the arc band and pointer halo.
-        baseLen = 4.8 + jLen * 3.2;
-        lineWidth = 2.2 + jAlpha * 0.7;
-        baseAlpha = 0.62 + jAlpha * 0.24;
-        driftAmp = 4.6 + jLen * 5.2;
-      } else {
-        // Primary constellation capsule dashes.
-        baseLen = 3.4 + jLen * 2.8;
-        lineWidth = 1.85 + jAlpha * 0.6;
-        baseAlpha = 0.48 + jAlpha * 0.26;
-        driftAmp = 4.0 + jLen * 4.8;
-      }
-
-      const initAngle = Math.atan2(by - rest.y, bx - rest.x) + (jColor - 0.5) * 0.20;
-
-      return {
-        bx,
-        by,
-        tier,
-        baseLen,
-        lineWidth,
-        baseAlpha,
-        colorJitter: (jColor - 0.5) * 0.14,
-        driftAmp,
-        driftFreqX: 0.26 + jAlpha * 0.28,
-        driftFreqY: 0.24 + jColor * 0.28,
-        phaseX: jPhaseX * TWO_PI,
-        phaseY: jPhaseY * TWO_PI,
-        angleOffset: (jColor - 0.5) * 0.20,
-        stiffness: 22 + jStiff * 12,
-        damping: 6.2 + jAlpha * 1.4,
-        angle: initAngle,
-        ox: 0,
-        oy: 0,
-        vx: 0,
-        vy: 0,
-        haloBoost: 0
-      };
-    }
-
-    // 1. Golden-angle elliptical arc carriers concentrated toward the organic ring zone.
-    const spreadX = w * (isNarrow ? 0.55 : 0.58);
-    const spreadY = h * (isNarrow ? 0.54 : 0.58);
-    for (let i = 0; i < ringCount; i++) {
-      const u = (i + 0.5) / ringCount;
-      // Concentrate gently around 0.45..0.92 radius while leaving a lighter inner eye.
-      const shaped = 0.20 + 0.76 * (0.45 * u + 0.55 * Math.sin(u * Math.PI * 0.5));
-      const radial = shaped + (hash2d(i * 1.9, 1.3) - 0.5) * 0.14;
-      const theta = i * GOLDEN_ANGLE + (hash2d(i * 2.7, 3.7) - 0.5) * 0.38;
-      const bx = rest.x + Math.cos(theta) * spreadX * radial;
-      const by = rest.y + Math.sin(theta) * spreadY * radial;
-      const tier = hash2d(i * 7.1, 5.3) > 0.68 ? 2 : 1;
-      next.push(makeParticle(bx, by, tier, i + 1));
-    }
-
-    // 2. Wide jittered coverage across margins, corners, and card gutters at all widths.
-    const aspect = w / Math.max(1, h);
-    const cols = Math.max(4, Math.round(Math.sqrt(fieldCount * aspect)));
-    const rows = Math.max(4, Math.ceil(fieldCount / cols));
-    const cellW = w / cols;
-    const cellH = h / rows;
-    let fieldIdx = 0;
-    for (let r = 0; r < rows && fieldIdx < fieldCount; r++) {
-      for (let c = 0; c < cols && fieldIdx < fieldCount; c++) {
-        const jx = (hash2d(c * 3.7 + 2, r * 5.3 + 7) - 0.5) * 0.88;
-        const jy = (hash2d(c * 6.1 + 4, r * 2.9 + 9) - 0.5) * 0.88;
-        const bx = (c + 0.5 + jx) * cellW;
-        const by = (r + 0.5 + jy) * cellH;
-        const tier = hash2d(c * 9.3, r * 11.7) > 0.74 ? 2 : 1;
-        next.push(makeParticle(bx, by, tier, ringCount + fieldIdx + 17));
-        fieldIdx++;
+  function resize() {
+    width = innerWidth;
+    height = innerHeight;
+    field = Math.min(width, height * 1.65);
+    const ratio = Math.min(devicePixelRatio, 2);
+    canvas.width = width * ratio;
+    canvas.height = height * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.lineCap = 'round';
+    const step = Math.max(15, Math.sqrt(width * height / 2600));
+    points = [];
+    for (let y = -step; y < height + step; y += step) {
+      for (let x = -step; x < width + step; x += step) {
+        points.push({ x: x + Math.random() * step, y: y + Math.random() * step,
+          seed: Math.random() * 6.28, size: 0, push: 0 });
       }
     }
-
-    // 3. Ambient micro-dust layer.
-    for (let i = 0; i < dustCount; i++) {
-      const bx = (hash2d(i * 4.3 + 19, 41.7) * 1.06 - 0.03) * w;
-      const by = (hash2d(i * 8.9 + 23, 53.1) * 1.06 - 0.03) * h;
-      next.push(makeParticle(bx, by, 0, ringCount + fieldCount + i + 59));
-    }
-
-    particles = next;
-    lastBuiltWidth = w;
-    lastBuiltHeight = h;
-
-    if (!focus.initialized) {
-      focus.x = rest.x;
-      focus.y = rest.y;
-      focus.vx = 0;
-      focus.vy = 0;
-      focus.initialized = true;
-    }
+    restart();
   }
 
-  function resize(forceRebuild) {
-    const nextW = window.innerWidth;
-    const nextH = window.innerHeight;
-    const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    if (!nextW || !nextH) return;
-    width = nextW;
-    height = nextH;
-    dpr = nextDpr;
-
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-    // Avoid jarring particle regeneration from small mobile address-bar height shifts.
-    const widthChanged = Math.abs(width - lastBuiltWidth) > 2;
-    const heightJumped = Math.abs(height - lastBuiltHeight) > 120;
-    if (forceRebuild || !particles.length || widthChanged || heightJumped) {
-      buildParticles(width, height);
-    }
-
-    if (reducedMotionQuery.matches) {
-      drawStaticFrame();
-    }
-  }
-
-  function evaluateField(p, ax, ay, timeSec, focusX, focusY, ringScale, aspectX) {
-    const fdx = (ax - focusX) / (ringScale * aspectX);
-    const fdy = (ay - focusY) / ringScale;
-    const fDist = Math.hypot(fdx, fdy);
-    const fAngle = Math.atan2(fdy, fdx);
-
-    // Breathing multi-lobed ring crest that gives the constellation an organic arc flow.
-    const crestR = 0.72 +
-      0.055 * Math.sin(timeSec * 0.42) +
-      0.105 * Math.sin(fAngle * 3 - timeSec * 0.38) +
-      0.075 * Math.cos(fAngle * 2 + timeSec * 0.27);
-    const bandDelta = (fDist - crestR) / 0.38;
-    const bandWeight = Math.exp(-bandDelta * bandDelta);
-    const centerCalm = smoothstep(0.10, 0.42, fDist);
-
-    const swirl = 0.22 * Math.sin(fDist * 2.4 - timeSec * 0.35) +
-      0.14 * Math.cos(fAngle * 2 + timeSec * 0.24);
-    const ambAngle = fAngle + swirl + p.angleOffset;
-
-    return { fDist, fAngle, bandWeight, centerCalm, ambAngle };
-  }
-
-  function drawParticle(p, cx, cy, angle, len, alpha, colorPhase, mix) {
-    const blueRgb = sampleCyclicPalette(BLUE_STOPS, colorPhase);
-    const darkRgb = sampleCyclicPalette(DARK_STOPS, colorPhase);
-    const r = Math.round(blueRgb[0] + (darkRgb[0] - blueRgb[0]) * mix);
-    const g = Math.round(blueRgb[1] + (darkRgb[1] - blueRgb[1]) * mix);
-    const b = Math.round(blueRgb[2] + (darkRgb[2] - blueRgb[2]) * mix);
-
-    const half = len * 0.5;
-    const dx = Math.cos(angle) * half;
-    const dy = Math.sin(angle) * half;
-
-    ctx.strokeStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
-    ctx.lineWidth = p.lineWidth;
-    ctx.beginPath();
-    ctx.moveTo(cx - dx, cy - dy);
-    ctx.lineTo(cx + dx, cy + dy);
-    ctx.stroke();
-  }
-
-  function computeColorPhase(ax, ay, info, timeSec, jitter) {
-    const spatialPhase = 0.62 * (ax / Math.max(1, width)) + 0.34 * (1 - ay / Math.max(1, height));
-    const azPhase = ((info.fAngle / TWO_PI) + 1) % 1;
-    const colorBlend = smoothstep(0.10, 0.40, info.fDist);
-    return 0.18 + spatialPhase * (1 - colorBlend) + azPhase * colorBlend + timeSec * 0.025 + jitter;
-  }
-
-  function resolveMetrics(p, info, haloBoost, cursorEyeDim) {
-    const lenScale = p.tier === 0
-      ? (0.9 + 0.35 * haloBoost)
-      : (0.58 + 0.56 * info.bandWeight) * (0.52 + 0.48 * info.centerCalm) * (1 + 0.42 * haloBoost);
-    const baseVis = p.tier === 0
-      ? p.baseAlpha * (0.85 + 0.35 * haloBoost)
-      : p.baseAlpha * (0.52 + 0.48 * info.bandWeight) * (0.46 + 0.54 * info.centerCalm);
-    const alpha = clamp01((baseVis + (0.95 - baseVis) * (haloBoost * 0.76)) * cursorEyeDim);
-    return { len: p.baseLen * lenScale, alpha };
-  }
-
-  function drawStaticFrame() {
+  function draw(now) {
+    const still = reduced.matches;
+    const dt = Math.min((now - last) / 1000, .05);
+    last = now;
+    if (!still) time += dt;
+    const follow = still ? 1 : 1 - Math.exp(-1.3 * dt);
+    offsetX += ((still ? 0 : pointer.x) - offsetX) * follow;
+    offsetY += ((still ? 0 : pointer.y) - offsetY) * follow;
+    const cx = width * (.5 + offsetX * .175 + .065 * Math.sin(time * .47));
+    const cy = height * (.5 + offsetY * .175 + .075 * Math.sin(time * .71));
+    const radius = .31 + .042 * Math.sin(time) + .018 * Math.cos(time * 1.7);
+    const dark = document.body.classList.contains('dark-bg');
+    const ease = still ? 1 : 1 - Math.exp(-12 * dt);
     ctx.clearRect(0, 0, width, height);
-    ctx.lineCap = "round";
-    themeMix = targetThemeMix;
-
-    const rest = getRestCenter(width, height, 0);
-    focus.x = rest.x;
-    focus.y = rest.y;
-    focus.vx = 0;
-    focus.vy = 0;
-
-    const isNarrow = width < 768;
-    const ringScale = Math.min(width, height) * (isNarrow ? 0.46 : 0.50);
-    const aspectX = width > height ? 1.18 : 0.94;
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.ox = 0;
-      p.oy = 0;
-      p.vx = 0;
-      p.vy = 0;
-      p.haloBoost = 0;
-
-      const info = evaluateField(p, p.bx, p.by, 0, rest.x, rest.y, ringScale, aspectX);
-      p.angle = info.ambAngle;
-
-      const metrics = resolveMetrics(p, info, 0, 1);
-      const colorPhase = computeColorPhase(p.bx, p.by, info, 0, p.colorJitter);
-      drawParticle(p, p.bx, p.by, p.angle, metrics.len, metrics.alpha, colorPhase, themeMix);
+    for (const p of points) {
+      const u = p.x / field, v = p.y / field;
+      const dx = p.x - cx, dy = p.y - cy;
+      const distance = Math.hypot(dx, dy) / field;
+      const delta = distance - radius;
+      // A narrow crest pushes outward; the wider inner slope leaves a softer wake.
+      const band = Math.exp(-Math.pow(delta / (delta < 0 ? .135 : .072), 2));
+      const wave = Math.sin(9 * u + 4 * v + time * .36);
+      const ripple = Math.cos(11 * v - 3 * u - time * .42);
+      const grain = .5 + .5 * Math.sin(p.seed + time * .51);
+      const base = .09 + .13 * wave * ripple + (delta < 0 ? .15 * grain : 0);
+      const target = base + band * (.55 + grain * .55);
+      p.size += (target - p.size) * ease;
+      p.push += (band * .13 - p.push) * ease;
+      if (p.size < .095) continue;
+      const x = p.x + dx * p.push + field * (.012 * wave + .003 * Math.sin(p.seed + time));
+      const y = p.y + dy * p.push + field * (.012 * ripple + .003 * Math.cos(p.seed + time));
+      const angle = Math.atan2(y - cy, x - cx);
+      const length = p.size * Math.min(2.35, field / 600 + 1);
+      const sx = Math.cos(angle) * length, sy = Math.sin(angle) * length;
+      const warmth = Math.max(0, Math.min(1, .31 + .45 * Math.sin(6 * u + time * .32) + .24 * ripple));
+      const hue = warmth < .8 ? 222 + 175 * warmth : 362 + 210 * (warmth - .8);
+      ctx.strokeStyle = 'hsl(' + Math.round(hue) + ' 89% ' + (dark ? '72%)' : '56%)');
+      ctx.globalAlpha = Math.min(1, p.size * 2.4);
+      ctx.lineWidth = Math.max(.45, length * .79);
+      ctx.beginPath();
+      ctx.moveTo(x - sx, y - sy);
+      ctx.lineTo(x + sx, y + sy);
+      ctx.stroke();
     }
+    if (!still) frame = requestAnimationFrame(draw);
   }
 
-  let rafId = 0;
-  let lastFrameAt = 0;
-
-  function tick(now) {
-    rafId = 0;
-    if (reducedMotionQuery.matches || document.hidden) return;
-
-    const dt = lastFrameAt ? Math.min(0.045, Math.max(0.001, (now - lastFrameAt) / 1000)) : 0.016;
-    lastFrameAt = now;
-    const timeSec = now * 0.001;
-
-    themeMix += (targetThemeMix - themeMix) * (1 - Math.exp(-dt * 8));
-
-    // Expire touch influence automatically after idle so scrolling/taps never stick.
-    if (pointer.isTouch && pointer.active && now - pointer.lastMoveAt > 750) {
-      pointer.active = false;
-    }
-
-    const posLerp = 1 - Math.exp(-dt * 14);
-    const prevX = pointer.smoothX;
-    const prevY = pointer.smoothY;
-    pointer.smoothX += (pointer.targetX - pointer.smoothX) * posLerp;
-    pointer.smoothY += (pointer.targetY - pointer.smoothY) * posLerp;
-
-    const rawVx = (pointer.smoothX - prevX) / dt;
-    const rawVy = (pointer.smoothY - prevY) / dt;
-    const velLerp = 1 - Math.exp(-dt * 9);
-    pointer.vx += (rawVx - pointer.vx) * velLerp;
-    pointer.vy += (rawVy - pointer.vy) * velLerp;
-
-    const speed = Math.hypot(pointer.vx, pointer.vy);
-    const motionMix = Math.min(1, speed / 850);
-    if (speed > 8) {
-      pointer.dirMoveX = pointer.vx / speed;
-      pointer.dirMoveY = pointer.vy / speed;
-    }
-
-    const strengthTarget = pointer.active ? (pointer.isTouch ? 0.90 : 1) : 0;
-    const strengthRate = strengthTarget > pointer.strength ? 10 : 2.4;
-    pointer.strength += (strengthTarget - pointer.strength) * (1 - Math.exp(-dt * strengthRate));
-
-    // Global breathing focus center glides toward pointer when active and springs back with inertia on leave.
-    const rest = getRestCenter(width, height, timeSec);
-    const followWeight = 0.86 * pointer.strength;
-    const targetFocusX = rest.x + (pointer.smoothX - rest.x) * followWeight;
-    const targetFocusY = rest.y + (pointer.smoothY - rest.y) * followWeight;
-
-    const focusAccelX = (targetFocusX - focus.x) * 16 - focus.vx * 6.4;
-    const focusAccelY = (targetFocusY - focus.y) * 16 - focus.vy * 6.4;
-    focus.vx += focusAccelX * dt;
-    focus.vy += focusAccelY * dt;
-    focus.x += focus.vx * dt;
-    focus.y += focus.vy * dt;
-
-    const isNarrow = width < 768;
-    const diag = Math.hypot(width, height);
-    const ringScale = Math.min(width, height) * (isNarrow ? 0.46 : 0.50);
-    const aspectX = width > height ? 1.18 : 0.94;
-    const radius = isNarrow
-      ? Math.min(310, Math.max(210, diag * 0.30))
-      : Math.min(520, Math.max(330, diag * 0.33));
-    const haloR = radius * 0.36;
-
-    const angleLerp = 1 - Math.exp(-dt * 11);
-    const boostLerp = 1 - Math.exp(-dt * 8);
-    const wakeAmp = Math.min(30, speed * 0.030);
-
-    ctx.clearRect(0, 0, width, height);
-    ctx.lineCap = "round";
-
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      const ax = p.bx + Math.sin(timeSec * p.driftFreqX + p.phaseX) * p.driftAmp;
-      const ay = p.by + Math.cos(timeSec * p.driftFreqY + p.phaseY) * p.driftAmp;
-
-      const info = evaluateField(p, ax, ay, timeSec, focus.x, focus.y, ringScale, aspectX);
-
-      let targetVecX = Math.cos(info.ambAngle);
-      let targetVecY = Math.sin(info.ambAngle);
-      let targetOx = 0;
-      let targetOy = 0;
-      let haloTarget = 0;
-      let cursorEyeDim = 1;
-
-      if (pointer.strength > 0.002) {
-        const dx = ax - pointer.smoothX;
-        const dy = ay - pointer.smoothY;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist < radius) {
-          const u = 1 - dist / radius;
-          const falloff = u * u * (3 - 2 * u);
-          const influence = falloff * pointer.strength;
-
-          const radX = dist > 1 ? dx / dist : pointer.dirMoveX;
-          const radY = dist > 1 ? dy / dist : pointer.dirMoveY;
-          const tanX = -radY;
-          const tanY = radX;
-
-          // Gather mid-aura dashes inward toward a lively halo ring while gently clearing the inner reading eye.
-          let radialDisp = 0;
-          if (dist < haloR) {
-            const innerNorm = dist / haloR;
-            radialDisp = (1 - innerNorm) * (haloR * 0.46) * pointer.strength;
-            cursorEyeDim = 0.42 + 0.58 * smoothstep(18, haloR * 0.72, dist);
-          } else {
-            const outerNorm = (dist - haloR) / (radius - haloR);
-            radialDisp = -Math.sin(outerNorm * Math.PI) * (radius * 0.21) * pointer.strength;
-          }
-
-          const swirlDisp = (15 + 16 * motionMix) * influence * (p.tier === 0 ? 0.45 : 1);
-          targetOx = radX * radialDisp + tanX * swirlDisp + pointer.dirMoveX * wakeAmp * influence;
-          targetOy = radY * radialDisp + tanY * swirlDisp + pointer.dirMoveY * wakeAmp * influence;
-
-          // Align dashes smoothly along a curved radial-orbital trajectory around the cursor.
-          let fx = radX * (0.92 - 0.35 * motionMix) + tanX * (0.28 + 0.18 * motionMix) + pointer.dirMoveX * (0.45 * motionMix);
-          let fy = radY * (0.92 - 0.35 * motionMix) + tanY * (0.28 + 0.18 * motionMix) + pointer.dirMoveY * (0.45 * motionMix);
-          const fLen = Math.hypot(fx, fy) || 1;
-          fx /= fLen;
-          fy /= fLen;
-
-          const alignWeight = clamp01(influence * 1.15);
-          targetVecX = targetVecX * (1 - alignWeight) + fx * alignWeight;
-          targetVecY = targetVecY * (1 - alignWeight) + fy * alignWeight;
-
-          const ringPeak = Math.exp(-Math.pow((dist - haloR) / (radius * 0.28), 2));
-          haloTarget = clamp01((0.40 * influence + 0.78 * ringPeak * pointer.strength) * cursorEyeDim);
-        }
-      }
-
-      // Second-order spring-damper integration gives smooth inertia when moving and leaving.
-      const accelX = (targetOx - p.ox) * p.stiffness - p.vx * p.damping;
-      const accelY = (targetOy - p.oy) * p.stiffness - p.vy * p.damping;
-      p.vx += accelX * dt;
-      p.vy += accelY * dt;
-      p.ox += p.vx * dt;
-      p.oy += p.vy * dt;
-
-      const targetAngle = Math.atan2(targetVecY, targetVecX);
-      let delta = targetAngle - p.angle;
-      while (delta > Math.PI) delta -= TWO_PI;
-      while (delta < -Math.PI) delta += TWO_PI;
-      p.angle += delta * angleLerp;
-
-      p.haloBoost += (haloTarget - p.haloBoost) * boostLerp;
-
-      const metrics = resolveMetrics(p, info, p.haloBoost, cursorEyeDim);
-      const colorPhase = computeColorPhase(ax, ay, info, timeSec, p.colorJitter);
-      drawParticle(p, ax + p.ox, ay + p.oy, p.angle, metrics.len, metrics.alpha, colorPhase, themeMix);
-    }
-
-    rafId = requestAnimationFrame(tick);
+  function restart() {
+    cancelAnimationFrame(frame);
+    if (document.hidden) return;
+    last = performance.now();
+    draw(last);
   }
 
-  function start() {
-    if (reducedMotionQuery.matches || document.hidden) return;
-    if (!rafId) {
-      lastFrameAt = 0;
-      rafId = requestAnimationFrame(tick);
-    }
-  }
-
-  function stop() {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    }
-    lastFrameAt = 0;
-  }
-
-  function updatePointerCoords(clientX, clientY, isTouch, resetSmooth) {
-    if (reducedMotionQuery.matches) return;
-    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
-
-    pointer.isTouch = isTouch;
-    pointer.targetX = clientX;
-    pointer.targetY = clientY;
-    if (!pointer.initialized || pointer.strength < 0.04 || resetSmooth) {
-      pointer.smoothX = clientX;
-      pointer.smoothY = clientY;
-      pointer.vx = 0;
-      pointer.vy = 0;
-      pointer.initialized = true;
-    }
-    pointer.active = true;
-    pointer.lastMoveAt = performance.now();
-  }
-
-  function updatePointer(e, fromTouchDown) {
-    pointer.lastPointerEventAt = performance.now();
-    updatePointerCoords(e.clientX, e.clientY, e.pointerType === "touch", fromTouchDown);
-  }
-
-  function deactivatePointer() {
-    pointer.active = false;
-  }
-
-  window.addEventListener("pointermove", e => updatePointer(e, false), { passive: true });
-  window.addEventListener("pointerdown", e => {
-    if (e.pointerType === "touch") updatePointer(e, true);
+  window.addEventListener('pointermove', event => {
+    pointer.x = event.clientX / width - .5;
+    pointer.y = event.clientY / height - .5;
   }, { passive: true });
-  window.addEventListener("pointerup", e => {
-    if (e.pointerType === "touch") deactivatePointer();
-  }, { passive: true });
-  window.addEventListener("pointercancel", e => {
-    if (e.pointerType === "touch") deactivatePointer();
-  }, { passive: true });
-
-  // Touch fallback for browsers or webviews where touch events do not mirror pointer events reliably.
-  window.addEventListener("touchstart", e => {
-    if (performance.now() - pointer.lastPointerEventAt < 40 || !e.touches || !e.touches[0]) return;
-    updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true, true);
-  }, { passive: true });
-  window.addEventListener("touchmove", e => {
-    if (performance.now() - pointer.lastPointerEventAt < 40 || !e.touches || !e.touches[0]) return;
-    updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true, false);
-  }, { passive: true });
-  window.addEventListener("touchend", deactivatePointer, { passive: true });
-  window.addEventListener("touchcancel", deactivatePointer, { passive: true });
-
-  document.addEventListener("pointerleave", deactivatePointer, { passive: true });
-  document.documentElement.addEventListener("mouseleave", deactivatePointer, { passive: true });
-  window.addEventListener("mouseout", e => {
-    if (!e.relatedTarget) deactivatePointer();
-  }, { passive: true });
-  window.addEventListener("blur", deactivatePointer, { passive: true });
-  window.addEventListener("resize", () => resize(false), { passive: true });
-
-  new MutationObserver(() => {
-    targetThemeMix = document.body.classList.contains("dark-bg") ? 1 : 0;
-    if (reducedMotionQuery.matches) drawStaticFrame();
-  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-
-  const onMotionChange = () => {
-    if (reducedMotionQuery.matches) {
-      stop();
-      pointer.active = false;
-      pointer.strength = 0;
-      drawStaticFrame();
-    } else {
-      start();
-    }
-  };
-  if (typeof reducedMotionQuery.addEventListener === "function") {
-    reducedMotionQuery.addEventListener("change", onMotionChange);
-  } else if (typeof reducedMotionQuery.addListener === "function") {
-    reducedMotionQuery.addListener(onMotionChange);
-  }
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      stop();
-    } else if (reducedMotionQuery.matches) {
-      drawStaticFrame();
-    } else {
-      start();
-    }
-  });
-
-  resize(true);
-  if (reducedMotionQuery.matches) {
-    drawStaticFrame();
-  } else {
-    start();
-  }
+  function reset() { pointer.x = pointer.y = 0; }
+  document.documentElement.addEventListener('pointerleave', reset);
+  window.addEventListener('blur', reset);
+  window.addEventListener('resize', resize);
+  document.addEventListener('visibilitychange', restart);
+  reduced.addEventListener('change', restart);
+  new MutationObserver(restart).observe(document.body, { attributeFilter: ['class'] });
+  resize();
 })();
+
 
 const bgToggleBtn = document.getElementById("bgToggle");
 bgToggleBtn.addEventListener("click", () => {
