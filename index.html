@@ -15,7 +15,7 @@
 :root {
   --accent: #74b9ff;
   --accent2: #fd79a8;
-  --glass: rgba(255,255,255,0.04);
+  --glass: rgba(19, 44, 92, 0.44);
   --glass-strong: rgba(255,255,255,0.08);
   --border: rgba(255,255,255,0.25);
 }
@@ -37,6 +37,8 @@ body::before {
   z-index: -1; pointer-events: none;
 }
 body.dark-bg {
+  --glass: rgba(18, 20, 26, 0.52);
+  --glass-strong: rgba(255,255,255,0.06);
   background: linear-gradient(135deg, rgba(15,15,15,0.96) 0%, rgba(25,25,25,0.92) 50%, rgba(35,35,35,0.88) 100%);
 }
 .main-container {
@@ -51,13 +53,11 @@ body.dark-bg {
 }
 .sidebar {
   background: var(--glass);
-  backdrop-filter: blur(25px);
-  -webkit-backdrop-filter: blur(25px);
   border-radius: 20px;
   padding: 30px;
   border: 1px solid var(--border);
   height: fit-content;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.12);
 }
 .profile-section { text-align: center; margin-bottom: 25px; }
 .profile-avatar { position: relative; display: inline-block; margin-bottom: 18px; }
@@ -190,9 +190,9 @@ body.dark-bg {
 .timeline-item.is-current .timeline-note a { color: #8bd0ff; }
 .content-area { display: flex; flex-direction: column; gap: 25px; min-width: 0; }
 .card {
-  background: var(--glass); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+  background: var(--glass);
   border-radius: 20px; padding: 25px; border: 1px solid var(--border);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.1); min-width: 0;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.12); min-width: 0;
 }
 .card h2 { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; font-size: 18px; font-weight: 600; }
 .card h2 i { color: #fff; }
@@ -1063,19 +1063,24 @@ function renderPubs() {
   if (!ctx) return;
 
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+  const TWO_PI = Math.PI * 2;
 
+  // Balanced cyclic spectrum tuned for crisp readability against both blue and dark backgrounds.
   const BLUE_STOPS = [
-    [255, 214, 102],
-    [255, 134, 154],
-    [205, 180, 255],
-    [116, 228, 255],
-    [100, 245, 200]
+    [104, 236, 255],
+    [144, 186, 255],
+    [198, 152, 255],
+    [255, 132, 174],
+    [255, 198, 96],
+    [108, 244, 200]
   ];
   const DARK_STOPS = [
+    [86, 178, 255],
+    [136, 142, 255],
+    [196, 132, 252],
+    [251, 113, 133],
     [251, 191, 36],
-    [248, 113, 113],
-    [167, 139, 250],
-    [96, 165, 250],
     [52, 211, 153]
   ];
 
@@ -1083,12 +1088,19 @@ function renderPubs() {
     return v < 0 ? 0 : v > 1 ? 1 : v;
   }
 
-  function samplePalette(stops, t) {
-    const scaled = clamp01(t) * (stops.length - 1);
-    const idx = Math.min(stops.length - 2, Math.floor(scaled));
-    const frac = scaled - idx;
+  function smoothstep(edge0, edge1, x) {
+    const t = clamp01((x - edge0) / (edge1 - edge0));
+    return t * t * (3 - 2 * t);
+  }
+
+  function sampleCyclicPalette(stops, t) {
+    const wrapped = ((t % 1) + 1) % 1;
+    const scaled = wrapped * stops.length;
+    const idx = Math.floor(scaled) % stops.length;
+    const nextIdx = (idx + 1) % stops.length;
+    const frac = scaled - Math.floor(scaled);
     const a = stops[idx];
-    const b = stops[idx + 1];
+    const b = stops[nextIdx];
     return [
       Math.round(a[0] + (b[0] - a[0]) * frac),
       Math.round(a[1] + (b[1] - a[1]) * frac),
@@ -1096,7 +1108,6 @@ function renderPubs() {
     ];
   }
 
-  // Deterministic pseudo-random per cell keeps layout balanced and avoids clustering.
   function hash2d(cx, cy) {
     const h = Math.sin(cx * 127.1 + cy * 311.7) * 43758.5453123;
     return h - Math.floor(h);
@@ -1112,6 +1123,14 @@ function renderPubs() {
   let targetThemeMix = document.body.classList.contains("dark-bg") ? 1 : 0;
   let themeMix = targetThemeMix;
 
+  const focus = {
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    initialized: false
+  };
+
   const pointer = {
     targetX: 0,
     targetY: 0,
@@ -1125,65 +1144,142 @@ function renderPubs() {
     active: false,
     isTouch: false,
     lastMoveAt: 0,
+    lastPointerEventAt: 0,
     strength: 0
   };
 
-  function ambientAngleAt(nx, ny, timeSec, offset) {
-    return Math.sin(nx * 3.3 + timeSec * 0.28) * 0.72 +
-      Math.cos(ny * 2.8 - timeSec * 0.22) * 0.62 +
-      offset;
+  function getRestCenter(w, h, timeSec) {
+    const isNarrow = w < 768;
+    const baseX = w * (isNarrow ? 0.50 : 0.53);
+    const baseY = h * (isNarrow ? 0.45 : 0.49);
+    if (!timeSec) return { x: baseX, y: baseY };
+    return {
+      x: baseX + w * 0.032 * Math.sin(timeSec * 0.21),
+      y: baseY + h * 0.028 * Math.cos(timeSec * 0.16)
+    };
   }
 
   function buildParticles(w, h) {
-    const cell = w < 768 ? 72 : 84;
-    const cols = Math.max(4, Math.ceil(w / cell) + 1);
-    const rows = Math.max(5, Math.ceil(h / cell) + 1);
-    const startX = (w - (cols - 1) * cell) * 0.5;
-    const startY = (h - (rows - 1) * cell) * 0.5;
+    const isNarrow = w < 768;
+    const area = w * h;
+    const ringCount = isNarrow ? 150 : Math.min(350, Math.max(240, Math.round(area / 4000)));
+    const fieldCount = isNarrow ? 80 : Math.min(185, Math.max(120, Math.round(area / 7800)));
+    const dustCount = isNarrow ? 50 : Math.min(125, Math.max(75, Math.round(area / 11800)));
+    const rest = getRestCenter(w, h, 0);
     const next = [];
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const jx = hash2d(c * 3.1 + 1, r * 5.7 + 2);
-        const jy = hash2d(c * 7.3 + 3, r * 2.9 + 4);
-        const jLen = hash2d(c * 11.1, r * 13.7);
-        const jAlpha = hash2d(c * 17.3, r * 19.1);
-        const jColor = hash2d(c * 23.7, r * 29.3);
-        const jPhaseX = hash2d(c * 31.1, r * 37.9);
-        const jPhaseY = hash2d(c * 41.3, r * 43.7);
+    function makeParticle(bx, by, tier, idxSeed) {
+      const jLen = hash2d(idxSeed * 1.7 + 1, tier * 13.1);
+      const jAlpha = hash2d(idxSeed * 2.3 + 5, tier * 17.7);
+      const jColor = hash2d(idxSeed * 3.1 + 9, tier * 23.3);
+      const jPhaseX = hash2d(idxSeed * 4.7 + 11, tier * 29.9);
+      const jPhaseY = hash2d(idxSeed * 5.9 + 13, tier * 31.1);
+      const jStiff = hash2d(idxSeed * 6.3 + 17, tier * 37.3);
 
-        const bx = startX + (c + (jx - 0.5) * 0.72) * cell;
-        const by = startY + (r + (jy - 0.5) * 0.72) * cell;
-        const nx = bx / Math.max(1, w);
-        const ny = by / Math.max(1, h);
-        const colorPos = clamp01(0.60 * nx + 0.28 * (1 - ny) + (jColor - 0.5) * 0.16);
-        const angleOffset = (jColor - 0.5) * 0.34;
+      let baseLen;
+      let lineWidth;
+      let baseAlpha;
+      let driftAmp;
 
-        next.push({
-          bx,
-          by,
-          baseLen: 4.8 + jLen * 4.0,
-          lineWidth: 1.7 + jAlpha * 0.6,
-          baseAlpha: 0.46 + jAlpha * 0.22,
-          blueRgb: samplePalette(BLUE_STOPS, colorPos),
-          darkRgb: samplePalette(DARK_STOPS, colorPos),
-          driftAmp: 4.0 + jLen * 5.5,
-          driftFreqX: 0.32 + jAlpha * 0.34,
-          driftFreqY: 0.30 + jColor * 0.34,
-          phaseX: jPhaseX * Math.PI * 2,
-          phaseY: jPhaseY * Math.PI * 2,
-          angleOffset,
-          angle: ambientAngleAt(nx, ny, 0, angleOffset),
-          ox: 0,
-          oy: 0,
-          influence: 0
-        });
+      if (tier === 0) {
+        // Fine atmospheric speckles for peripheral depth.
+        baseLen = 1.4 + jLen * 1.5;
+        lineWidth = 1.3 + jAlpha * 0.45;
+        baseAlpha = 0.24 + jAlpha * 0.22;
+        driftAmp = 3.2 + jLen * 4.0;
+      } else if (tier === 2) {
+        // Crisp capsule dashes concentrated along the arc band and pointer halo.
+        baseLen = 4.8 + jLen * 3.2;
+        lineWidth = 2.2 + jAlpha * 0.7;
+        baseAlpha = 0.62 + jAlpha * 0.24;
+        driftAmp = 4.6 + jLen * 5.2;
+      } else {
+        // Primary constellation capsule dashes.
+        baseLen = 3.4 + jLen * 2.8;
+        lineWidth = 1.85 + jAlpha * 0.6;
+        baseAlpha = 0.48 + jAlpha * 0.26;
+        driftAmp = 4.0 + jLen * 4.8;
       }
+
+      const initAngle = Math.atan2(by - rest.y, bx - rest.x) + (jColor - 0.5) * 0.20;
+
+      return {
+        bx,
+        by,
+        tier,
+        baseLen,
+        lineWidth,
+        baseAlpha,
+        colorJitter: (jColor - 0.5) * 0.14,
+        driftAmp,
+        driftFreqX: 0.26 + jAlpha * 0.28,
+        driftFreqY: 0.24 + jColor * 0.28,
+        phaseX: jPhaseX * TWO_PI,
+        phaseY: jPhaseY * TWO_PI,
+        angleOffset: (jColor - 0.5) * 0.20,
+        stiffness: 22 + jStiff * 12,
+        damping: 6.2 + jAlpha * 1.4,
+        angle: initAngle,
+        ox: 0,
+        oy: 0,
+        vx: 0,
+        vy: 0,
+        haloBoost: 0
+      };
+    }
+
+    // 1. Golden-angle elliptical arc carriers concentrated toward the organic ring zone.
+    const spreadX = w * (isNarrow ? 0.55 : 0.58);
+    const spreadY = h * (isNarrow ? 0.54 : 0.58);
+    for (let i = 0; i < ringCount; i++) {
+      const u = (i + 0.5) / ringCount;
+      // Concentrate gently around 0.45..0.92 radius while leaving a lighter inner eye.
+      const shaped = 0.20 + 0.76 * (0.45 * u + 0.55 * Math.sin(u * Math.PI * 0.5));
+      const radial = shaped + (hash2d(i * 1.9, 1.3) - 0.5) * 0.14;
+      const theta = i * GOLDEN_ANGLE + (hash2d(i * 2.7, 3.7) - 0.5) * 0.38;
+      const bx = rest.x + Math.cos(theta) * spreadX * radial;
+      const by = rest.y + Math.sin(theta) * spreadY * radial;
+      const tier = hash2d(i * 7.1, 5.3) > 0.68 ? 2 : 1;
+      next.push(makeParticle(bx, by, tier, i + 1));
+    }
+
+    // 2. Wide jittered coverage across margins, corners, and card gutters at all widths.
+    const aspect = w / Math.max(1, h);
+    const cols = Math.max(4, Math.round(Math.sqrt(fieldCount * aspect)));
+    const rows = Math.max(4, Math.ceil(fieldCount / cols));
+    const cellW = w / cols;
+    const cellH = h / rows;
+    let fieldIdx = 0;
+    for (let r = 0; r < rows && fieldIdx < fieldCount; r++) {
+      for (let c = 0; c < cols && fieldIdx < fieldCount; c++) {
+        const jx = (hash2d(c * 3.7 + 2, r * 5.3 + 7) - 0.5) * 0.88;
+        const jy = (hash2d(c * 6.1 + 4, r * 2.9 + 9) - 0.5) * 0.88;
+        const bx = (c + 0.5 + jx) * cellW;
+        const by = (r + 0.5 + jy) * cellH;
+        const tier = hash2d(c * 9.3, r * 11.7) > 0.74 ? 2 : 1;
+        next.push(makeParticle(bx, by, tier, ringCount + fieldIdx + 17));
+        fieldIdx++;
+      }
+    }
+
+    // 3. Ambient micro-dust layer.
+    for (let i = 0; i < dustCount; i++) {
+      const bx = (hash2d(i * 4.3 + 19, 41.7) * 1.06 - 0.03) * w;
+      const by = (hash2d(i * 8.9 + 23, 53.1) * 1.06 - 0.03) * h;
+      next.push(makeParticle(bx, by, 0, ringCount + fieldCount + i + 59));
     }
 
     particles = next;
     lastBuiltWidth = w;
     lastBuiltHeight = h;
+
+    if (!focus.initialized) {
+      focus.x = rest.x;
+      focus.y = rest.y;
+      focus.vx = 0;
+      focus.vy = 0;
+      focus.initialized = true;
+    }
   }
 
   function resize(forceRebuild) {
@@ -1212,10 +1308,34 @@ function renderPubs() {
     }
   }
 
-  function drawParticle(p, cx, cy, angle, len, alpha, mix) {
-    const r = Math.round(p.blueRgb[0] + (p.darkRgb[0] - p.blueRgb[0]) * mix);
-    const g = Math.round(p.blueRgb[1] + (p.darkRgb[1] - p.blueRgb[1]) * mix);
-    const b = Math.round(p.blueRgb[2] + (p.darkRgb[2] - p.blueRgb[2]) * mix);
+  function evaluateField(p, ax, ay, timeSec, focusX, focusY, ringScale, aspectX) {
+    const fdx = (ax - focusX) / (ringScale * aspectX);
+    const fdy = (ay - focusY) / ringScale;
+    const fDist = Math.hypot(fdx, fdy);
+    const fAngle = Math.atan2(fdy, fdx);
+
+    // Breathing multi-lobed ring crest that gives the constellation an organic arc flow.
+    const crestR = 0.72 +
+      0.055 * Math.sin(timeSec * 0.42) +
+      0.105 * Math.sin(fAngle * 3 - timeSec * 0.38) +
+      0.075 * Math.cos(fAngle * 2 + timeSec * 0.27);
+    const bandDelta = (fDist - crestR) / 0.38;
+    const bandWeight = Math.exp(-bandDelta * bandDelta);
+    const centerCalm = smoothstep(0.10, 0.42, fDist);
+
+    const swirl = 0.22 * Math.sin(fDist * 2.4 - timeSec * 0.35) +
+      0.14 * Math.cos(fAngle * 2 + timeSec * 0.24);
+    const ambAngle = fAngle + swirl + p.angleOffset;
+
+    return { fDist, fAngle, bandWeight, centerCalm, ambAngle };
+  }
+
+  function drawParticle(p, cx, cy, angle, len, alpha, colorPhase, mix) {
+    const blueRgb = sampleCyclicPalette(BLUE_STOPS, colorPhase);
+    const darkRgb = sampleCyclicPalette(DARK_STOPS, colorPhase);
+    const r = Math.round(blueRgb[0] + (darkRgb[0] - blueRgb[0]) * mix);
+    const g = Math.round(blueRgb[1] + (darkRgb[1] - blueRgb[1]) * mix);
+    const b = Math.round(blueRgb[2] + (darkRgb[2] - blueRgb[2]) * mix);
 
     const half = len * 0.5;
     const dx = Math.cos(angle) * half;
@@ -1229,20 +1349,53 @@ function renderPubs() {
     ctx.stroke();
   }
 
+  function computeColorPhase(ax, ay, info, timeSec, jitter) {
+    const spatialPhase = 0.62 * (ax / Math.max(1, width)) + 0.34 * (1 - ay / Math.max(1, height));
+    const azPhase = ((info.fAngle / TWO_PI) + 1) % 1;
+    const colorBlend = smoothstep(0.10, 0.40, info.fDist);
+    return 0.18 + spatialPhase * (1 - colorBlend) + azPhase * colorBlend + timeSec * 0.025 + jitter;
+  }
+
+  function resolveMetrics(p, info, haloBoost, cursorEyeDim) {
+    const lenScale = p.tier === 0
+      ? (0.9 + 0.35 * haloBoost)
+      : (0.58 + 0.56 * info.bandWeight) * (0.52 + 0.48 * info.centerCalm) * (1 + 0.42 * haloBoost);
+    const baseVis = p.tier === 0
+      ? p.baseAlpha * (0.85 + 0.35 * haloBoost)
+      : p.baseAlpha * (0.52 + 0.48 * info.bandWeight) * (0.46 + 0.54 * info.centerCalm);
+    const alpha = clamp01((baseVis + (0.95 - baseVis) * (haloBoost * 0.76)) * cursorEyeDim);
+    return { len: p.baseLen * lenScale, alpha };
+  }
+
   function drawStaticFrame() {
     ctx.clearRect(0, 0, width, height);
     ctx.lineCap = "round";
     themeMix = targetThemeMix;
+
+    const rest = getRestCenter(width, height, 0);
+    focus.x = rest.x;
+    focus.y = rest.y;
+    focus.vx = 0;
+    focus.vy = 0;
+
+    const isNarrow = width < 768;
+    const ringScale = Math.min(width, height) * (isNarrow ? 0.46 : 0.50);
+    const aspectX = width > height ? 1.18 : 0.94;
+
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
-      const nx = p.bx / Math.max(1, width);
-      const ny = p.by / Math.max(1, height);
-      const angle = ambientAngleAt(nx, ny, 0, p.angleOffset);
-      p.angle = angle;
       p.ox = 0;
       p.oy = 0;
-      p.influence = 0;
-      drawParticle(p, p.bx, p.by, angle, p.baseLen, p.baseAlpha, themeMix);
+      p.vx = 0;
+      p.vy = 0;
+      p.haloBoost = 0;
+
+      const info = evaluateField(p, p.bx, p.by, 0, rest.x, rest.y, ringScale, aspectX);
+      p.angle = info.ambAngle;
+
+      const metrics = resolveMetrics(p, info, 0, 1);
+      const colorPhase = computeColorPhase(p.bx, p.by, info, 0, p.colorJitter);
+      drawParticle(p, p.bx, p.by, p.angle, metrics.len, metrics.alpha, colorPhase, themeMix);
     }
   }
 
@@ -1253,14 +1406,14 @@ function renderPubs() {
     rafId = 0;
     if (reducedMotionQuery.matches || document.hidden) return;
 
-    const dt = lastFrameAt ? Math.min(0.05, Math.max(0.001, (now - lastFrameAt) / 1000)) : 0.016;
+    const dt = lastFrameAt ? Math.min(0.045, Math.max(0.001, (now - lastFrameAt) / 1000)) : 0.016;
     lastFrameAt = now;
     const timeSec = now * 0.001;
 
     themeMix += (targetThemeMix - themeMix) * (1 - Math.exp(-dt * 8));
 
     // Expire touch influence automatically after idle so scrolling/taps never stick.
-    if (pointer.isTouch && pointer.active && now - pointer.lastMoveAt > 650) {
+    if (pointer.isTouch && pointer.active && now - pointer.lastMoveAt > 750) {
       pointer.active = false;
     }
 
@@ -1272,24 +1425,46 @@ function renderPubs() {
 
     const rawVx = (pointer.smoothX - prevX) / dt;
     const rawVy = (pointer.smoothY - prevY) / dt;
-    const velLerp = 1 - Math.exp(-dt * 10);
+    const velLerp = 1 - Math.exp(-dt * 9);
     pointer.vx += (rawVx - pointer.vx) * velLerp;
     pointer.vy += (rawVy - pointer.vy) * velLerp;
 
     const speed = Math.hypot(pointer.vx, pointer.vy);
-    const motionMix = Math.min(1, speed / 750);
+    const motionMix = Math.min(1, speed / 850);
     if (speed > 8) {
       pointer.dirMoveX = pointer.vx / speed;
       pointer.dirMoveY = pointer.vy / speed;
     }
 
-    const strengthTarget = pointer.active ? (pointer.isTouch ? 0.85 : 1) : 0;
-    const strengthRate = strengthTarget > pointer.strength ? 9 : 3.2;
+    const strengthTarget = pointer.active ? (pointer.isTouch ? 0.90 : 1) : 0;
+    const strengthRate = strengthTarget > pointer.strength ? 10 : 2.4;
     pointer.strength += (strengthTarget - pointer.strength) * (1 - Math.exp(-dt * strengthRate));
 
-    const radius = Math.min(440, Math.max(250, Math.hypot(width, height) * 0.24));
+    // Global breathing focus center glides toward pointer when active and springs back with inertia on leave.
+    const rest = getRestCenter(width, height, timeSec);
+    const followWeight = 0.86 * pointer.strength;
+    const targetFocusX = rest.x + (pointer.smoothX - rest.x) * followWeight;
+    const targetFocusY = rest.y + (pointer.smoothY - rest.y) * followWeight;
+
+    const focusAccelX = (targetFocusX - focus.x) * 16 - focus.vx * 6.4;
+    const focusAccelY = (targetFocusY - focus.y) * 16 - focus.vy * 6.4;
+    focus.vx += focusAccelX * dt;
+    focus.vy += focusAccelY * dt;
+    focus.x += focus.vx * dt;
+    focus.y += focus.vy * dt;
+
+    const isNarrow = width < 768;
+    const diag = Math.hypot(width, height);
+    const ringScale = Math.min(width, height) * (isNarrow ? 0.46 : 0.50);
+    const aspectX = width > height ? 1.18 : 0.94;
+    const radius = isNarrow
+      ? Math.min(310, Math.max(210, diag * 0.30))
+      : Math.min(520, Math.max(330, diag * 0.33));
+    const haloR = radius * 0.36;
+
     const angleLerp = 1 - Math.exp(-dt * 11);
-    const offsetLerp = 1 - Math.exp(-dt * 9);
+    const boostLerp = 1 - Math.exp(-dt * 8);
+    const wakeAmp = Math.min(30, speed * 0.030);
 
     ctx.clearRect(0, 0, width, height);
     ctx.lineCap = "round";
@@ -1298,15 +1473,15 @@ function renderPubs() {
       const p = particles[i];
       const ax = p.bx + Math.sin(timeSec * p.driftFreqX + p.phaseX) * p.driftAmp;
       const ay = p.by + Math.cos(timeSec * p.driftFreqY + p.phaseY) * p.driftAmp;
-      const nx = ax / Math.max(1, width);
-      const ny = ay / Math.max(1, height);
-      const ambAngle = ambientAngleAt(nx, ny, timeSec, p.angleOffset);
 
-      let targetVecX = Math.cos(ambAngle);
-      let targetVecY = Math.sin(ambAngle);
-      let influence = 0;
+      const info = evaluateField(p, ax, ay, timeSec, focus.x, focus.y, ringScale, aspectX);
+
+      let targetVecX = Math.cos(info.ambAngle);
+      let targetVecY = Math.sin(info.ambAngle);
       let targetOx = 0;
       let targetOy = 0;
+      let haloTarget = 0;
+      let cursorEyeDim = 1;
 
       if (pointer.strength > 0.002) {
         const dx = ax - pointer.smoothX;
@@ -1315,42 +1490,64 @@ function renderPubs() {
 
         if (dist < radius) {
           const u = 1 - dist / radius;
-          influence = u * u * (3 - 2 * u) * pointer.strength;
+          const falloff = u * u * (3 - 2 * u);
+          const influence = falloff * pointer.strength;
 
           const radX = dist > 1 ? dx / dist : pointer.dirMoveX;
           const radY = dist > 1 ? dy / dist : pointer.dirMoveY;
           const tanX = -radY;
           const tanY = radX;
 
-          // Keep resultant vector strictly non-zero across all angles around the cursor.
-          let fx = radX * (1 - 0.65 * motionMix) + tanX * 0.18 + pointer.dirMoveX * (0.95 * motionMix);
-          let fy = radY * (1 - 0.65 * motionMix) + tanY * 0.18 + pointer.dirMoveY * (0.95 * motionMix);
+          // Gather mid-aura dashes inward toward a lively halo ring while gently clearing the inner reading eye.
+          let radialDisp = 0;
+          if (dist < haloR) {
+            const innerNorm = dist / haloR;
+            radialDisp = (1 - innerNorm) * (haloR * 0.46) * pointer.strength;
+            cursorEyeDim = 0.42 + 0.58 * smoothstep(18, haloR * 0.72, dist);
+          } else {
+            const outerNorm = (dist - haloR) / (radius - haloR);
+            radialDisp = -Math.sin(outerNorm * Math.PI) * (radius * 0.21) * pointer.strength;
+          }
+
+          const swirlDisp = (15 + 16 * motionMix) * influence * (p.tier === 0 ? 0.45 : 1);
+          targetOx = radX * radialDisp + tanX * swirlDisp + pointer.dirMoveX * wakeAmp * influence;
+          targetOy = radY * radialDisp + tanY * swirlDisp + pointer.dirMoveY * wakeAmp * influence;
+
+          // Align dashes smoothly along a curved radial-orbital trajectory around the cursor.
+          let fx = radX * (0.92 - 0.35 * motionMix) + tanX * (0.28 + 0.18 * motionMix) + pointer.dirMoveX * (0.45 * motionMix);
+          let fy = radY * (0.92 - 0.35 * motionMix) + tanY * (0.28 + 0.18 * motionMix) + pointer.dirMoveY * (0.45 * motionMix);
           const fLen = Math.hypot(fx, fy) || 1;
           fx /= fLen;
           fy /= fLen;
 
-          targetVecX = targetVecX * (1 - influence) + fx * influence;
-          targetVecY = targetVecY * (1 - influence) + fy * influence;
+          const alignWeight = clamp01(influence * 1.15);
+          targetVecX = targetVecX * (1 - alignWeight) + fx * alignWeight;
+          targetVecY = targetVecY * (1 - alignWeight) + fy * alignWeight;
 
-          const disp = influence * (13 + 12 * motionMix);
-          targetOx = fx * disp;
-          targetOy = fy * disp;
+          const ringPeak = Math.exp(-Math.pow((dist - haloR) / (radius * 0.28), 2));
+          haloTarget = clamp01((0.40 * influence + 0.78 * ringPeak * pointer.strength) * cursorEyeDim);
         }
       }
 
+      // Second-order spring-damper integration gives smooth inertia when moving and leaving.
+      const accelX = (targetOx - p.ox) * p.stiffness - p.vx * p.damping;
+      const accelY = (targetOy - p.oy) * p.stiffness - p.vy * p.damping;
+      p.vx += accelX * dt;
+      p.vy += accelY * dt;
+      p.ox += p.vx * dt;
+      p.oy += p.vy * dt;
+
       const targetAngle = Math.atan2(targetVecY, targetVecX);
       let delta = targetAngle - p.angle;
-      while (delta > Math.PI) delta -= Math.PI * 2;
-      while (delta < -Math.PI) delta += Math.PI * 2;
+      while (delta > Math.PI) delta -= TWO_PI;
+      while (delta < -Math.PI) delta += TWO_PI;
       p.angle += delta * angleLerp;
 
-      p.ox += (targetOx - p.ox) * offsetLerp;
-      p.oy += (targetOy - p.oy) * offsetLerp;
-      p.influence += (influence - p.influence) * offsetLerp;
+      p.haloBoost += (haloTarget - p.haloBoost) * boostLerp;
 
-      const len = p.baseLen * (1 + 0.85 * p.influence);
-      const alpha = p.baseAlpha + (0.94 - p.baseAlpha) * (p.influence * 0.82);
-      drawParticle(p, ax + p.ox, ay + p.oy, p.angle, len, alpha, themeMix);
+      const metrics = resolveMetrics(p, info, p.haloBoost, cursorEyeDim);
+      const colorPhase = computeColorPhase(ax, ay, info, timeSec, p.colorJitter);
+      drawParticle(p, ax + p.ox, ay + p.oy, p.angle, metrics.len, metrics.alpha, colorPhase, themeMix);
     }
 
     rafId = requestAnimationFrame(tick);
@@ -1369,19 +1566,19 @@ function renderPubs() {
       cancelAnimationFrame(rafId);
       rafId = 0;
     }
+    lastFrameAt = 0;
   }
 
-  function updatePointer(e, fromTouchDown) {
+  function updatePointerCoords(clientX, clientY, isTouch, resetSmooth) {
     if (reducedMotionQuery.matches) return;
-    const isTouch = e.pointerType === "touch";
-    if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) return;
+    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
 
     pointer.isTouch = isTouch;
-    pointer.targetX = e.clientX;
-    pointer.targetY = e.clientY;
-    if (!pointer.initialized || pointer.strength < 0.04 || fromTouchDown) {
-      pointer.smoothX = pointer.targetX;
-      pointer.smoothY = pointer.targetY;
+    pointer.targetX = clientX;
+    pointer.targetY = clientY;
+    if (!pointer.initialized || pointer.strength < 0.04 || resetSmooth) {
+      pointer.smoothX = clientX;
+      pointer.smoothY = clientY;
       pointer.vx = 0;
       pointer.vy = 0;
       pointer.initialized = true;
@@ -1390,18 +1587,44 @@ function renderPubs() {
     pointer.lastMoveAt = performance.now();
   }
 
+  function updatePointer(e, fromTouchDown) {
+    pointer.lastPointerEventAt = performance.now();
+    updatePointerCoords(e.clientX, e.clientY, e.pointerType === "touch", fromTouchDown);
+  }
+
+  function deactivatePointer() {
+    pointer.active = false;
+  }
+
   window.addEventListener("pointermove", e => updatePointer(e, false), { passive: true });
   window.addEventListener("pointerdown", e => {
     if (e.pointerType === "touch") updatePointer(e, true);
   }, { passive: true });
   window.addEventListener("pointerup", e => {
-    if (e.pointerType === "touch") pointer.active = false;
+    if (e.pointerType === "touch") deactivatePointer();
   }, { passive: true });
   window.addEventListener("pointercancel", e => {
-    if (e.pointerType === "touch") pointer.active = false;
+    if (e.pointerType === "touch") deactivatePointer();
   }, { passive: true });
-  document.addEventListener("pointerleave", () => { pointer.active = false; }, { passive: true });
-  window.addEventListener("blur", () => { pointer.active = false; }, { passive: true });
+
+  // Touch fallback for browsers or webviews where touch events do not mirror pointer events reliably.
+  window.addEventListener("touchstart", e => {
+    if (performance.now() - pointer.lastPointerEventAt < 40 || !e.touches || !e.touches[0]) return;
+    updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true, true);
+  }, { passive: true });
+  window.addEventListener("touchmove", e => {
+    if (performance.now() - pointer.lastPointerEventAt < 40 || !e.touches || !e.touches[0]) return;
+    updatePointerCoords(e.touches[0].clientX, e.touches[0].clientY, true, false);
+  }, { passive: true });
+  window.addEventListener("touchend", deactivatePointer, { passive: true });
+  window.addEventListener("touchcancel", deactivatePointer, { passive: true });
+
+  document.addEventListener("pointerleave", deactivatePointer, { passive: true });
+  document.documentElement.addEventListener("mouseleave", deactivatePointer, { passive: true });
+  window.addEventListener("mouseout", e => {
+    if (!e.relatedTarget) deactivatePointer();
+  }, { passive: true });
+  window.addEventListener("blur", deactivatePointer, { passive: true });
   window.addEventListener("resize", () => resize(false), { passive: true });
 
   new MutationObserver(() => {
