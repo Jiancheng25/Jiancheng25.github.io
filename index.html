@@ -1065,7 +1065,7 @@ function renderPubs() {
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.lineCap = 'round';
-    const step = Math.max(15, Math.sqrt(width * height / 2600));
+    const step = Math.max(17.5, Math.sqrt(width * height / 1950));
     points = [];
     for (let y = -step; y < height + step; y += step) {
       for (let x = -step; x < width + step; x += step) {
@@ -1080,8 +1080,8 @@ function renderPubs() {
     const still = reduced.matches;
     const dt = Math.min((now - last) / 1000, .05);
     last = now;
-    if (!still) time += dt;
-    const follow = 1 - Math.exp(-dt * (pointer.active ? 14 : 3));
+    if (!still) time += dt * .6;
+    const follow = 1 - Math.exp(-dt * (pointer.active ? 9 : 2));
     strength = still ? 0 : strength + (Number(pointer.active) - strength) * follow;
     offsetX += (pointer.x - offsetX) * follow;
     offsetY += (pointer.y - offsetY) * follow;
@@ -1091,7 +1091,7 @@ function renderPubs() {
     const reach = Math.min(245, field * .31);
     const radius = .31 + .042 * Math.sin(time) + .018 * Math.cos(time * 1.7);
     const dark = document.body.classList.contains('dark-bg');
-    const ease = still ? 1 : 1 - Math.exp(-12 * dt);
+    const ease = still ? 1 : 1 - Math.exp(-8 * dt);
     ctx.clearRect(0, 0, width, height);
     for (const p of points) {
       const u = p.x / field, v = p.y / field;
