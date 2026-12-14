@@ -1052,20 +1052,20 @@ function renderPubs() {
   if (!ctx) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = { x: 0, y: 0, active: false };
-  let strength = 0;
+  let driftX = 0, driftY = 0;
   let width, height, field, points, frame, last;
   let time = 0, offsetX = 0, offsetY = 0;
 
   function resize() {
     width = innerWidth;
     height = innerHeight;
-    field = Math.min(width, height * 1.65);
+    field = Math.min(height * 2.22, width * 1.8);
     const ratio = Math.min(devicePixelRatio, 2);
     canvas.width = width * ratio;
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.lineCap = 'round';
-    const step = Math.max(17.5, Math.sqrt(width * height / 1950));
+    const step = Math.max(16, field * .016);
     points = [];
     for (let y = -step; y < height + step; y += step) {
       for (let x = -step; x < width + step; x += step) {
@@ -1080,18 +1080,21 @@ function renderPubs() {
     const still = reduced.matches;
     const dt = Math.min((now - last) / 1000, .05);
     last = now;
-    if (!still) time += dt * .6;
-    const follow = 1 - Math.exp(-dt * (pointer.active ? 9 : 2));
-    strength = still ? 0 : strength + (Number(pointer.active) - strength) * follow;
+    if (!still) time += dt;
+    // Keep the low-frequency drift independent of pointer input.
+    const follow = 1 - Math.exp(-dt * (pointer.active ? 1.22 : .61));
+    const wander = pointer.active ? .1 : .2;
+    const noiseX = .64 * Math.sin(time * 1.37) + .36 * Math.sin(time * 2.53);
+    const noiseY = .58 * Math.sin(time * 1.61) - .42 * Math.sin(time * 2.73);
+    driftX += (wander * noiseX - driftX) * follow;
+    driftY += (wander * noiseY - driftY) * follow;
     offsetX += (pointer.x - offsetX) * follow;
     offsetY += (pointer.y - offsetY) * follow;
-    const idle = 1 - strength;
-    const cx = width * (.5 + offsetX + idle * .055 * Math.sin(time * .47));
-    const cy = height * (.5 + offsetY + idle * .07 * Math.sin(time * .71));
-    const reach = Math.min(245, field * .31);
-    const radius = .31 + .042 * Math.sin(time) + .018 * Math.cos(time * 1.7);
+    const cx = width * (.5 + offsetX * .875) + field * driftX;
+    const cy = height * (.5 + offsetY * .875) + field * driftY;
+    const radius = .175 + .03 * Math.sin(time) + .02 * Math.cos(3 * time);
     const dark = document.body.classList.contains('dark-bg');
-    const ease = still ? 1 : 1 - Math.exp(-8 * dt);
+    const ease = still ? 1 : 1 - Math.exp(-13 * dt);
     ctx.clearRect(0, 0, width, height);
     for (const p of points) {
       const u = p.x / field, v = p.y / field;
@@ -1099,27 +1102,26 @@ function renderPubs() {
       const distance = Math.hypot(dx, dy) / field;
       const delta = distance - radius;
       // A narrow crest pushes outward; the wider inner slope leaves a softer wake.
-      const band = Math.exp(-Math.pow(delta / (delta < 0 ? .135 : .072), 2));
-      const wave = Math.sin(9 * u + 4 * v + time * .36);
-      const ripple = Math.cos(11 * v - 3 * u - time * .42);
+      const slope = Math.min(1, Math.abs(delta) / (delta < 0 ? .214 : .107));
+      const ridge = 1 - slope * slope * (3 - 2 * slope);
+      const band = ridge ** 3;
+      const wave = Math.sin(14 * u + 6 * v + time * .55);
+      const ripple = Math.cos(17 * v - 9 * u - time * .48);
       const grain = .5 + .5 * Math.sin(p.seed + time * .51);
-      const base = .09 + .13 * wave * ripple + (delta < 0 ? .15 * grain : 0);
-      // Steer nearby strokes even when the broad outer ring is off screen.
-      const proximity = Math.max(0, 1 - distance * field / reach);
-      const wake = strength * 4 * proximity * (1 - proximity);
-      const target = base + band * (.48 + grain * .42) + wake * (.64 + .46 * grain);
+      const base = .09 + .12 * wave * ripple + (delta < 0 ? .17 * grain : 0);
+      const target = base + band * (.8 + .23 * grain) + .25 * Math.exp(-((delta / .008) ** 2));
       p.size += (target - p.size) * ease;
-      p.push += (band * .13 + strength * proximity * proximity * 1.55 - p.push) * ease;
+      p.push += (.19 * ridge ** 2.25 - p.push) * ease;
       if (p.size < .095) continue;
-      const x = p.x + dx * p.push + field * (.012 * wave + .003 * Math.sin(p.seed + time));
-      const y = p.y + dy * p.push + field * (.012 * ripple + .003 * Math.cos(p.seed + time));
+      const x = p.x + dx * p.push + field * (.015 * wave + .004 * Math.sin(p.seed + time) + .02 * distance * Math.sin(20 * u + 2 * time));
+      const y = p.y + dy * p.push + field * (.015 * ripple + .004 * Math.cos(p.seed + time) + .02 * distance * Math.cos(20 * v + 1.5 * time));
       const angle = Math.atan2(y - cy, x - cx);
-      const length = p.size * Math.min(2.35, field / 600 + 1);
+      const length = p.size * Math.max(1.45, Math.min(3.3, width / 690));
       const sx = Math.cos(angle) * length, sy = Math.sin(angle) * length;
       const warmth = Math.max(0, Math.min(1, .31 + .45 * Math.sin(6 * u + time * .32) + .24 * ripple));
       const hue = warmth < .65 ? 178 + 145 * warmth : 272 + 380 * (warmth - .65);
       ctx.strokeStyle = 'hsl(' + Math.round(hue) + ' 89% ' + (dark ? '76%)' : '74%)');
-      ctx.globalAlpha = Math.min(.95, p.size * (.62 + .45 * wake));
+      ctx.globalAlpha = Math.min(.95, p.size * 1.04);
       ctx.lineWidth = Math.max(.45, length * .79);
       ctx.beginPath();
       ctx.moveTo(x - sx, y - sy);
@@ -1156,7 +1158,7 @@ function renderPubs() {
   document.addEventListener('visibilitychange', restart);
   reduced.addEventListener('change', () => {
     reset();
-    offsetX = offsetY = 0;
+    driftX = driftY = offsetX = offsetY = 0;
     restart();
   });
   new MutationObserver(restart).observe(document.body, { attributeFilter: ['class'] });
