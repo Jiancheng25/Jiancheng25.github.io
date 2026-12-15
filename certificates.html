@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#2a5298">
+<title>证书库 · Certificate Library</title>
+<link rel="stylesheet" href="assets/certificates.css">
+<script src="assets/certificates.js" defer></script>
+</head>
+<body>
+<header><a href="./">← 返回主页 / Home</a><nav aria-label="Language / 语言"><button type="button" data-lang="zh" aria-pressed="true">中文</button><button type="button" data-lang="en" aria-pressed="false">English</button></nav></header>
+<main>
+<section class="panel" aria-labelledby="title">
+<p class="eyebrow">JIANCHENG WANG</p>
+<h1 id="title" data-i18n="title">证书库</h1>
+<p data-i18n="intro">个人证书收藏，请输入密码解锁。</p>
+<form id="unlock-form" autocomplete="off">
+<label for="certificate-password" data-i18n="password">访问密码</label>
+<p id="password-hint" class="hint" data-i18n="hint">提示：我的手机号</p>
+<div class="form-row"><input id="certificate-password" type="password" required autocomplete="off" aria-describedby="password-hint status" spellcheck="false"><button id="unlock-button" type="submit" data-i18n="unlock">解锁证书</button></div>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="certificate-content" hidden>
+<div class="certificate-heading"><h2 id="certificate-title" data-i18n="certificate">南方科技大学实验室安全考试合格证书</h2><button id="lock-button" type="button" data-i18n="lock">重新锁定并清空</button></div>
+<p class="hint" data-i18n="viewHint">点击图片查看大图，按 Esc 关闭。</p>
+<button id="image-button" type="button" class="image-button" aria-haspopup="dialog"><img id="certificate-image" alt="南方科技大学实验室安全考试合格证书"></button>
+</div>
+<p class="privacy" data-i18n="privacy">密码仅在本机用于解密，不会上传或保存。刷新页面后需要重新解锁。</p>
+<noscript>请启用 JavaScript 以在本机解密。 / Enable JavaScript to decrypt locally.</noscript>
+</section>
+</main>
+<dialog id="image-dialog" aria-labelledby="dialog-title"><div class="dialog-bar"><h2 id="dialog-title" data-i18n="certificate">南方科技大学实验室安全考试合格证书</h2><button id="close-image" type="button" data-i18n="close">关闭大图</button></div><img id="large-image" alt="南方科技大学实验室安全考试合格证书"></dialog>
+<footer>© 2026 Jiancheng Wang</footer>
+</body>
+</html>
