@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>成绩报告 / Score report</title>
+<link rel="stylesheet" href="cet-unlock.css"><script src="cet-unlock.js" defer></script>
+</head><body>
+<header><h1 id="title"></h1><nav aria-label="语言 / Language"><button data-lang="zh">中文</button><button data-lang="en">English</button></nav></header>
+<form id="cet-unlock-form" autocomplete="off">
+<label for="cet-password" data-text="password"></label>
+<p id="hint" data-text="hint"></p>
+<input id="cet-password" type="password" required autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="hint status">
+<button id="cet-submit" type="submit" data-text="unlock" disabled></button>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<a id="cet-open-pdf" target="_blank" rel="noopener noreferrer" hidden data-text="open"></a>
+<p class="privacy" data-text="privacy"></p>
+<button id="cet-cancel" type="button" data-text="cancel"></button>
+</body></html>

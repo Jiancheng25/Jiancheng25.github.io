@@ -879,15 +879,15 @@ body { padding-top: var(--nav-height); }
       <article class="experience-entry">
         <div class="experience-content">
           <h3>CET-6</h3>
-          <div class="experience-meta"><time datetime="2022-06">2022 年 6 月</time><span>总分 461</span></div>
-          <a class="report-link" href="/assets/documents/cet-six-public.pdf" target="_blank" rel="noopener noreferrer">公开版成绩报告（PDF）</a>
+          <div class="experience-meta"><time datetime="2022-06">2022 年 6 月</time></div>
+          <a class="report-link" data-cet="cet6" href="assets/cet-unlock.html?exam=cet6" aria-haspopup="dialog">查看成绩报告（PDF）</a>
         </div>
       </article>
       <article class="experience-entry">
         <div class="experience-content">
           <h3>CET-4</h3>
-          <div class="experience-meta"><time datetime="2021-06">2021 年 6 月</time><span>总分 498</span></div>
-          <a class="report-link" href="/assets/documents/cet-four-public.pdf" target="_blank" rel="noopener noreferrer">公开版成绩报告（PDF）</a>
+          <div class="experience-meta"><time datetime="2021-06">2021 年 6 月</time></div>
+          <a class="report-link" data-cet="cet4" href="assets/cet-unlock.html?exam=cet4" aria-haspopup="dialog">查看成绩报告（PDF）</a>
         </div>
       </article>
     </section>
@@ -1272,9 +1272,7 @@ renderPubs();
     "语言能力": "Language Proficiency",
     "2021 年 6 月": "June 2021",
     "2022 年 6 月": "June 2022",
-    "总分 498": "Total score 498",
-    "总分 461": "Total score 461",
-    "公开版成绩报告（PDF）": "Public score report (PDF)",
+    "查看成绩报告（PDF）": "View score report (PDF)",
     "学术组织与会员": "Professional Memberships",
     "ACM 专业会员": "ACM Professional Member",
     "ACM 邮箱": "ACM Email",
@@ -1383,5 +1381,6 @@ renderPubs();
 })();
 
 </script>
+<script src="assets/cet-dialog.js" defer></script>
 </body>
 </html>
