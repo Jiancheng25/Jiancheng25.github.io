@@ -15,6 +15,18 @@
   avatar.append(avatarButton, bubble);
   bubble.hidden = false;
 
+  const portrait = dialog.querySelector('.homepage-chat-portrait');
+  const profileImage = avatarButton.querySelector('.avatar-img');
+  if (profileImage) {
+    const image = document.createElement('img');
+    image.alt = '';
+    image.addEventListener('error', () => image.remove(), { once: true });
+    image.src = profileImage.src;
+    portrait.append(image);
+  }
+  const feed = dialog.querySelector('.homepage-chat-feed');
+  const feedback = dialog.querySelector('.homepage-chat-feedback');
+  const dots = feedback.querySelector('.homepage-chat-dots');
   const transcript = dialog.querySelector('[role="log"]');
   const status = dialog.querySelector('[role="status"]');
   const input = dialog.querySelector('textarea');
@@ -26,23 +38,42 @@
   let opener;
   let busy = false;
   let statusKey = '';
+  send.disabled = true;
 
   const labels = {
     zh: {
       open: '点我开始聊天', title: '主页问答', close: '关闭聊天',
-      intro: '我是主页 AI 助手，可以根据公开资料回答有关王建成的问题。',
-      privacy: '刷新页面会清空本次会话。请勿输入个人隐私资料。',
-      question: '输入你的问题', send: '发送', retry: '重试', you: '你', ai: 'AI 助手',
-      log: '当前对话', pending: '正在回答…', failure: '暂时无法回答，请重试。',
-      limited: '当前请求较多，请稍后重试。'
+      byline: '王建成 · 主页 AI 助手',
+      intro: '你好！想了解王建成的研究、论文或经历？',
+      privacy: '会话随刷新清空，请勿输入隐私信息。',
+      question: '问问主页 AI 助手', send: '发送', retry: '重试', you: '你', ai: 'AI 助手',
+      log: '当前对话', pending: '正在等待回答',
+      network: '连接问答服务失败。请检查网络后重试。',
+      offline: '当前设备未联网。请联网后重试。',
+      timeout: '等待回答超时。你可以重试。',
+      unavailable: '问答服务暂不可用，请稍后重试。',
+      limited: '请求过于频繁，请稍等再试。',
+      occupied: 'AI 助手正在处理另一条请求，请稍候。',
+      denied: '当前页面无法使用问答服务。',
+      invalid: '消息未被接受，请缩短或修改后重试。',
+      unexpected: '收到的回答格式异常。请重试。'
     },
     en: {
       open: 'Start chatting', title: 'Homepage Q&A', close: 'Close chat',
-      intro: 'I am the homepage AI assistant. Ask me about Jiancheng Wang\u2019s public profile.',
-      privacy: 'Reloading clears this conversation. Please keep private information out of your messages.',
-      question: 'Type your question', send: 'Send', retry: 'Retry', you: 'You', ai: 'AI assistant',
-      log: 'Conversation', pending: 'Preparing an answer…', failure: 'Could not get an answer. Please try again.',
-      limited: 'The service is busy. Please try again shortly.'
+      byline: 'Jiancheng Wang \u00b7 Homepage AI assistant',
+      intro: 'Hi! Ask about Jiancheng Wang\u2019s research, publications or experience.',
+      privacy: 'Reloading clears this chat. Please keep private information out.',
+      question: 'Ask the homepage assistant', send: 'Send', retry: 'Retry', you: 'You', ai: 'AI assistant',
+      log: 'Conversation', pending: 'Waiting for a reply',
+      network: 'Could not connect to the chat service. Check your connection and retry.',
+      offline: 'You are offline. Reconnect and retry.',
+      timeout: 'The reply took too long. You can retry.',
+      unavailable: 'The chat service is temporarily unavailable. Try again shortly.',
+      limited: 'Too many requests. Please wait a moment and retry.',
+      occupied: 'The assistant is handling another request. Please try again shortly.',
+      denied: 'This page is unable to use the chat service.',
+      invalid: 'The message was rejected. Try editing or shortening it.',
+      unexpected: 'The reply was unreadable. Please retry.'
     }
   };
   const lang = () => document.documentElement.lang === 'en' ? 'en' : 'zh';
@@ -54,6 +85,7 @@
     }
     bubble.textContent = copy.open;
     avatarButton.setAttribute('aria-label', copy.open);
+    send.setAttribute('aria-label', copy.send);
     close.setAttribute('aria-label', copy.close);
     input.setAttribute('aria-label', copy.question);
     transcript.setAttribute('aria-label', copy.log);
@@ -72,7 +104,15 @@
       const homepageLinks = /(https:\/\/jiancheng25\.github\.io\/(?:#[a-z0-9-]+)?)(?=$|[\s).,;:!?，。；！？）])/gi;
       for (const [index, part] of content.split(homepageLinks).entries()) {
         if (index % 2 === 0) {
-          text.append(part);
+          for (const [position, fragment] of part.split(/\*\*([^\n*]+)\*\*/g).entries()) {
+            if (position % 2 === 0) {
+              text.append(fragment);
+            } else {
+              const emphasis = document.createElement('b');
+              emphasis.textContent = fragment;
+              text.append(emphasis);
+            }
+          }
           continue;
         }
         const source = new URL(part);
@@ -89,13 +129,18 @@
     }
     row.append(name, text);
     transcript.append(row);
-    transcript.scrollTop = transcript.scrollHeight;
+    feed.scrollTop = feed.scrollHeight;
+    return row;
   }
 
   function setStatus(key, canRetry = false) {
     statusKey = key;
     status.textContent = key ? labels[lang()][key] : '';
     retry.hidden = !canRetry;
+    feedback.hidden = !key;
+    feedback.dataset.state = canRetry ? 'error' : key;
+    dots.hidden = key !== 'pending';
+    if (key) feed.scrollTop = feed.scrollHeight;
   }
 
   for (const trigger of [avatarButton, bubble]) {
@@ -108,6 +153,11 @@
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => opener?.focus());
   retry.addEventListener('click', () => form.requestSubmit());
+  function updateSendButton() {
+    send.disabled = busy || !input.value.trim();
+  }
+
+  input.addEventListener('input', updateSendButton);
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
       event.preventDefault();
@@ -120,6 +170,8 @@
     const question = input.value.trim();
     if (!question || busy) return;
     const userMessage = { role: 'user', content: question };
+    const draftRow = appendMessage('user', question);
+    input.value = '';
     const pending = [...messages, userMessage];
     const encode = () => JSON.stringify({ language: lang(), messages: pending });
     while (pending.length > 1 && new TextEncoder().encode(encode()).length > 16384) {
@@ -129,6 +181,7 @@
     input.readOnly = true;
     send.disabled = true;
     setStatus('pending');
+    let answered = false;
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -137,26 +190,42 @@
         cache: 'no-store',
         redirect: 'error',
         body: encode(),
-        signal: AbortSignal.timeout(35000)
+        signal: AbortSignal.timeout(40000)
+      });
+      const data = await response.json().catch(error => {
+        if (error.name === 'SyntaxError') return null;
+        throw error;
       });
       if (!response.ok) {
-        setStatus(response.status === 429 ? 'limited' : 'failure', true);
+        const reason = {
+          400: 'invalid', 403: 'denied', 413: 'invalid',
+          429: data?.error === 'busy' ? 'occupied' : 'limited',
+          504: 'timeout'
+        }[response.status];
+        setStatus(reason || 'unavailable', true);
         return;
       }
-      const { answer } = await response.json();
-      if (typeof answer !== 'string' || !answer.trim()) throw new Error();
-      appendMessage('user', question);
+      const answer = data?.answer;
+      if (typeof answer !== 'string' || !answer.trim()) {
+        setStatus('unexpected', true);
+        return;
+      }
       appendMessage('assistant', answer);
       messages.push(userMessage, { role: 'assistant', content: answer });
       if (messages.length > 6) messages.splice(0, 2);
-      input.value = '';
+      answered = true;
       setStatus('');
-    } catch {
-      setStatus('failure', true);
+    } catch (error) {
+      const reason = error.name === 'TimeoutError' ? 'timeout' : navigator.onLine ? 'network' : 'offline';
+      setStatus(reason, true);
     } finally {
       busy = false;
       input.readOnly = false;
-      send.disabled = false;
+      if (!answered) {
+        draftRow.remove();
+        input.value = question;
+      }
+      updateSendButton();
       if (dialog.open && (dialog.contains(document.activeElement) || document.activeElement === document.body)) {
         input.focus();
       }

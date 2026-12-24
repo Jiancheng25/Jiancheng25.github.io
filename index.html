@@ -486,7 +486,7 @@ body { padding-top: var(--nav-height); }
 .certificate-library-link:hover { background:#e1f2ff; }
 .certificate-library-link:focus-visible { outline:3px solid #fff; outline-offset:4px; }
 </style>
-  <link rel="stylesheet" href="assets/homepage-chat.css">
+  <link rel="stylesheet" href="assets/homepage-chat.css?v=2">
   <meta name="homepage-chat-endpoint" content="https://spark-de26.taila0f1f8.ts.net:8443/api/chat">
 </head>
 <body>
@@ -1390,20 +1390,37 @@ renderPubs();
 </script>
 <script src="assets/cet-dialog.js" defer></script>
 <dialog class="homepage-chat" id="homepage-chat" aria-labelledby="homepage-chat-title" data-homepage-chat>
-  <header>
-    <h2 id="homepage-chat-title" data-chat-label="title"></h2>
-    <button type="button" data-chat-close>×</button>
+  <header class="homepage-chat-header">
+    <div class="homepage-chat-identity">
+      <div class="homepage-chat-portrait" aria-hidden="true"><span>王</span></div>
+      <div>
+        <h2 id="homepage-chat-title" data-chat-label="title"></h2>
+        <p data-chat-label="byline"></p>
+      </div>
+    </div>
+    <button type="button" class="homepage-chat-close" data-chat-close>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
   </header>
-  <p data-chat-label="intro"></p>
-  <p data-chat-label="privacy"></p>
-  <div role="log" aria-label="Conversation" data-chat-label-container></div>
-  <p role="status"></p>
-  <button type="button" data-chat-retry data-chat-label="retry" hidden></button>
-  <form>
-    <textarea rows="2" maxlength="600" required></textarea>
-    <button type="submit" data-chat-label="send"></button>
-  </form>
+  <div class="homepage-chat-feed">
+    <p class="homepage-chat-welcome" data-chat-label="intro"></p>
+    <div role="log" aria-label="Conversation"></div>
+    <div class="homepage-chat-feedback" hidden>
+      <span class="homepage-chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span role="status"></span>
+      <button type="button" data-chat-retry data-chat-label="retry" hidden></button>
+    </div>
+  </div>
+  <footer class="homepage-chat-footer">
+    <form class="homepage-chat-composer">
+      <textarea rows="1" maxlength="600" required></textarea>
+      <button type="submit" class="homepage-chat-send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 18 0-12m-5 5 5-5 5 5"/></svg>
+      </button>
+    </form>
+    <p class="homepage-chat-privacy" data-chat-label="privacy"></p>
+  </footer>
 </dialog>
-<script src="assets/homepage-chat.js" defer></script>
+<script src="assets/homepage-chat.js?v=2" defer></script>
 </body>
 </html>
