@@ -486,8 +486,6 @@ body { padding-top: var(--nav-height); }
 .certificate-library-link:hover { background:#e1f2ff; }
 .certificate-library-link:focus-visible { outline:3px solid #fff; outline-offset:4px; }
 </style>
-  <link rel="stylesheet" href="assets/homepage-chat.css?v=2">
-  <meta name="homepage-chat-endpoint" content="https://spark-de26.taila0f1f8.ts.net:8443/api/chat">
 </head>
 <body>
 <canvas id="bg-flow-canvas" class="bg-flow-canvas" aria-hidden="true"></canvas>
@@ -528,7 +526,6 @@ body { padding-top: var(--nav-height); }
           <i class="decoration decoration-3 fa-solid fa-brain"></i>
         </div>
       </div>
-      <button class="homepage-chat-bubble" id="homepage-chat-bubble" type="button" aria-haspopup="dialog" aria-controls="homepage-chat" data-homepage-chat hidden></button>
       <div class="profile-name">王建成</div>
       <div class="profile-en">Jiancheng Wang</div>
       <div class="status"><i class="fa-solid fa-graduation-cap"></i> 安徽大学 · 计算机技术硕士（2024–）</div>
@@ -1321,7 +1318,7 @@ renderPubs();
     return language === 'en' && key ? raw.replace(key, english(key)) : raw;
   }
   function text(node) {
-    if (!node.parentElement || node.parentElement.closest('script, style, [data-language], [data-homepage-chat]')) return;
+    if (!node.parentElement || node.parentElement.closest('script, style, [data-language]')) return;
     const old = textState.get(node);
     const raw = old && node.nodeValue === old.rendered ? old.raw : node.nodeValue;
     const rendered = translated(raw);
@@ -1329,7 +1326,6 @@ renderPubs();
     if (node.nodeValue !== rendered) node.nodeValue = rendered;
   }
   function attributes(element) {
-    if (element.closest('[data-homepage-chat]')) return;
     let state = attributeState.get(element);
     if (!state) { state = {}; attributeState.set(element, state); }
     for (const name of ['title', 'aria-label', 'alt']) {
@@ -1389,38 +1385,5 @@ renderPubs();
 
 </script>
 <script src="assets/cet-dialog.js" defer></script>
-<dialog class="homepage-chat" id="homepage-chat" aria-labelledby="homepage-chat-title" data-homepage-chat>
-  <header class="homepage-chat-header">
-    <div class="homepage-chat-identity">
-      <div class="homepage-chat-portrait" aria-hidden="true"><span>王</span></div>
-      <div>
-        <h2 id="homepage-chat-title" data-chat-label="title"></h2>
-        <p data-chat-label="byline"></p>
-      </div>
-    </div>
-    <button type="button" class="homepage-chat-close" data-chat-close>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
-    </button>
-  </header>
-  <div class="homepage-chat-feed">
-    <p class="homepage-chat-welcome" data-chat-label="intro"></p>
-    <div role="log" aria-label="Conversation"></div>
-    <div class="homepage-chat-feedback" hidden>
-      <span class="homepage-chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-      <span role="status"></span>
-      <button type="button" data-chat-retry data-chat-label="retry" hidden></button>
-    </div>
-  </div>
-  <footer class="homepage-chat-footer">
-    <form class="homepage-chat-composer">
-      <textarea rows="1" maxlength="600" required></textarea>
-      <button type="submit" class="homepage-chat-send">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 18 0-12m-5 5 5-5 5 5"/></svg>
-      </button>
-    </form>
-    <p class="homepage-chat-privacy" data-chat-label="privacy"></p>
-  </footer>
-</dialog>
-<script src="assets/homepage-chat.js?v=2" defer></script>
 </body>
 </html>
